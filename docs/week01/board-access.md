@@ -43,10 +43,10 @@ sudo ip addr add 192.168.1.10/24 dev <eth0>
 
 ## 3. 登录后要做的只读体检（M0-B）
 
-在板子上运行并把输出存回 `evidence/w01/board/boot-and-probe-<日期>.log`：
+在板子上运行并把输出存回 `evidence/v0.1-m0/board/boot-and-probe-<日期>.log`：
 
 ```bash
-bash bench/board_probe.sh evidence/w01/board
+bash bench/board_probe.sh evidence/v0.1-m0/board
 ```
 
 至少确认：
