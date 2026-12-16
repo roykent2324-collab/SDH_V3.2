@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骑安智盔 · 报警 / 取消 / 离线 / 送达状态原型（浅色）</title>
+<style>
+  :root{
+    --bg-page:#F5F7FA; --bg-card:#FFFFFF; --text-primary:#1F2937; --text-secondary:#6B7280;
+    --border:#E5E7EB; --primary:#2563EB; --primary-hover:#1D4ED8; --success:#16A34A;
+    --warning:#D97706; --danger:#DC2626; --danger-bg:#FEE2E2; --muted-bg:#F3F4F6;
+    --success-bg:#DCFCE7; --warning-bg:#FEF3C7; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg-page);color:var(--text-primary);
+    font-family:"Microsoft YaHei","Noto Sans SC","PingFang SC",system-ui,-apple-system,sans-serif;
+    font-size:15px;line-height:1.55}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--muted-bg);
+    border:1px solid var(--border);border-radius:4px;padding:0 4px}
+  .page{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+  .page-head h1{font-size:24px;margin:4px 0 8px}
+  .eyebrow{margin:0;font-size:12px;letter-spacing:.06em;color:var(--text-secondary);text-transform:uppercase}
+  .lede{margin:0 0 12px;color:var(--text-secondary);font-size:14px;max-width:72ch}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+  .swatches li{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);
+    background:var(--bg-card);border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 4px}
+  .sw{width:18px;height:18px;border-radius:50%;border:1px solid rgba(31,41,55,.18);display:inline-block}
+  section{margin-top:36px}
+  h2{font-size:20px;margin:0 0 4px;padding-top:8px;border-top:2px solid var(--border)}
+  .section-note{margin:0 0 16px;color:var(--text-secondary);font-size:13px}
+  .phones{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+  .phone-wrap{margin:0;width:340px}
+  .phone-wrap figcaption{margin-top:8px;font-size:13px;color:var(--text-secondary)}
+  .phone-wrap figcaption strong{color:var(--text-primary)}
+
+  /* ---------- 手机框 ---------- */
+  .phone{width:340px;background:var(--bg-page);border:1px solid var(--border);border-radius:26px;
+    padding:12px 16px 16px;box-shadow:0 1px 2px rgba(31,41,55,.06);display:flex;flex-direction:column;gap:12px}
+  .statusbar{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);padding:2px 4px 0}
+  .phone h3{font-size:18px;margin:0}
+
+  .banner{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-left-width:4px;
+    border-radius:var(--radius);padding:12px;background:var(--bg-card)}
+  .banner svg{flex:none;width:20px;height:20px;margin-top:1px}
+  .banner strong{display:block;font-size:16px;line-height:1.35}
+  .banner span{display:block;font-size:13px;color:var(--text-primary);opacity:.86}
+  .banner--danger{background:var(--danger-bg);border-color:var(--danger)}
+  .banner--danger svg{color:var(--danger)}
+  .banner--solid-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .banner--solid-danger span{color:#fff;opacity:.95}
+  .banner--success{background:var(--success-bg);border-color:var(--success)}
+  .banner--success svg{color:var(--success)}
+  .banner--warning{background:var(--warning-bg);border-color:var(--warning)}
+  .banner--warning svg{color:var(--warning)}
+  .banner--neutral{background:var(--muted-bg);border-color:#D1D5DB}
+  .banner--neutral svg{color:var(--text-secondary)}
+
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px}
+  .countdown-card{text-align:center}
+  .countdown-num{font-size:44px;font-weight:700;line-height:1.1;color:var(--danger)}
+  .countdown-num span{font-size:16px;font-weight:400;margin-left:4px;color:var(--text-secondary)}
+  .bar{height:8px;border-radius:999px;background:var(--muted-bg);overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;width:90%;background:var(--danger);border-radius:999px}
+  .muted{color:var(--text-secondary);font-size:12px;margin:0}
+
+  .btn{appearance:none;border:1px solid transparent;border-radius:var(--radius);font:inherit;
+    font-size:16px;font-weight:600;min-height:48px;padding:10px 16px;cursor:default;text-align:center}
+  .btn--xl{width:100%}
+  .btn--danger{background:var(--danger);color:#fff}
+  .btn--primary{background:var(--primary);color:#fff}
+  .btn--outline{background:var(--bg-card);border-color:#9CA3AF;color:var(--text-primary);font-weight:500}
+  .btn--ghost{background:transparent;border-color:var(--border);color:var(--text-secondary);font-weight:500}
+  .btn-row{display:flex;gap:8px}
+  .btn-row .btn{flex:1}
+
+  .hint{font-size:12px;color:var(--text-secondary);margin:0}
+
+  .status-card{padding:4px 16px}
+  .srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--border);font-size:14px}
+  .srow:last-child{border-bottom:0}
+  .srow .k{color:var(--text-secondary)}
+  .srow .v{font-weight:600;text-align:right}
+  .ok{color:#166534}
+  .bad{color:#991B1B}
+  .warn{color:#92400E}
+  .wait{color:var(--text-secondary)}
+  .v svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+
+  .timeline{list-style:none;margin:0;padding:0;font-size:13px}
+  .timeline li{position:relative;padding:0 0 10px 18px;border-left:2px solid var(--border);margin-left:5px}
+  .timeline li:last-child{padding-bottom:0}
+  .timeline li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;
+    border-radius:50%;background:var(--bg-card);border:2px solid var(--text-secondary)}
+  .timeline li.t-done::before{background:var(--success);border-color:var(--success)}
+  .timeline li.t-now::before{background:#fff;border-color:var(--danger)}
+  .timeline time{color:var(--text-secondary);margin-right:6px;font-variant-numeric:tabular-nums}
+
+  .chip{display:inline-block;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;
+    border:1px solid var(--border);vertical-align:2px}
+  .chip--danger{background:var(--danger-bg);color:#991B1B;border-color:#FCA5A5}
+  .chip--success{background:var(--success-bg);color:#166534;border-color:#86EFAC}
+  .chip--mock{background:var(--bg-card);color:var(--warning);border:1px dashed var(--warning)}
+  .chip--neutral{background:var(--muted-bg);color:var(--text-secondary)}
+
+  /* ---------- 回执列表 ---------- */
+  .receipts{list-style:none;margin:0;padding:0}
+  .receipts li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+  .receipts li:last-child{border-bottom:0}
+  .receipts strong{display:block;font-size:14px}
+  .receipts .sub{display:block;font-size:12px;color:var(--text-secondary)}
+  .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;border:2px solid var(--text-secondary);background:#fff}
+  .dot--done{background:var(--success);border-color:var(--success)}
+  .dot--wait{background:#fff;border-color:var(--warning)}
+
+  /* ---------- 家属端桌面卡片 ---------- */
+  .desktop{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+    max-width:760px;box-shadow:0 1px 2px rgba(31,41,55,.06)}
+  .winbar{display:flex;align-items:center;gap:8px;background:var(--muted-bg);border-bottom:1px solid var(--border);
+    padding:8px 12px;font-size:12px;color:var(--text-secondary)}
+  .win-dots{display:inline-flex;gap:5px}
+  .win-dots i{width:9px;height:9px;border-radius:50%;background:#D1D5DB}
+  .winbody{padding:16px;display:flex;flex-direction:column;gap:12px}
+  .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .dhead h3{margin:0;font-size:18px}
+  .dhead p{margin:2px 0 0;font-size:13px;color:var(--text-secondary)}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:720px){.dgrid{grid-template-columns:1fr}.desktop{max-width:100%}}
+  .kcard{background:var(--bg-page);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+  .kcard h4{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+  .kcard p{margin:0;font-size:14px}
+
+  /* ---------- 规则区 ---------- */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:0;margin:0;list-style:none}
+  .rules li{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:13px}
+  .rules strong{display:block;font-size:14px;margin-bottom:2px}
+  .rules svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px;color:var(--text-secondary)}
+  footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="eyebrow">SDH V3.2 · M0 W2 · 静态界面原型</p>
+    <h1>报警 / 取消 / 离线 / 送达状态原型</h1>
+    <p class="lede">浅色主题（无暗色），依据 <code>docs/design/ui-light.md</code>。页面内所有时间、位置、回执均为<strong>示例数据</strong>；未接通的外部接口按规则标注“模拟”。原型为静态展示，按钮不触发真实操作。</p>
+    <ul class="swatches" aria-label="使用的颜色 Token">
+      <li><span class="sw" style="background:#F5F7FA"></span>bg-page #F5F7FA</li>
+      <li><span class="sw" style="background:#FFFFFF"></span>bg-card #FFFFFF</li>
+      <li><span class="sw" style="background:#1F2937"></span>text-primary #1F2937</li>
+      <li><span class="sw" style="background:#2563EB"></span>primary #2563EB</li>
+      <li><span class="sw" style="background:#16A34A"></span>success #16A34A</li>
+      <li><span class="sw" style="background:#D97706"></span>warning #D97706</li>
+      <li><span class="sw" style="background:#DC2626"></span>danger #DC2626</li>
+      <li><span class="sw" style="background:#FEE2E2"></span>danger-bg #FEE2E2</li>
+    </ul>
+  </header>
+
+  <main>
+
+  <!-- ===================================================== -->
+  <section aria-labelledby="rider-title">
+    <h2 id="rider-title">1 · 骑手端（Android 移动端）核心状态</h2>
+    <p class="section-note">骑行中界面只显示：设备连接、电量、定位时效、求助状态。危险表达 = 红色 + 图标 + 文字，不只靠颜色。</p>
+
+    <div class="phones">
+
+      <!-- 状态 A：报警 · 本地倒计时 -->
+      <figure class="phone-wrap">
+        <div class="phone" role="img" aria-label="骑手端：检测到疑似摔倒，本地倒计时 30 秒">
+          <div class="statusbar"><span>21:14</span><span>5G · 电量 78%</span></div>
+          <div class="banner banner--danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>
+              <strong>检测到疑似摔倒</strong>
+              <span>30 秒内未操作将自动发出求助</span>
+            </div>
+          </div>
+
+          <div class="card countdown-card">
+            <div class="countdown-num">27<span>秒后自动求助</span></div>
+            <div class="bar" aria-hidden="true"><i></i></div>
+            <p class="muted">触发 21:14:02 · 本地倒计时·设备端计时</p>
+          </div>
+
+          <button type="button" class="btn btn--danger btn--xl">确认求助</button>
+          <button type="button" class="btn btn--outline btn--xl">取消 · 我没事</button>
+          <p class="hint">“确认求助”与“取消”分开放置、文案不同、反馈不同（求助=红色“求助已发起”；取消=绿色“已取消”）。手动 SOS（长按 2 秒）直接发起，不走倒计时。</p>
+        </div>
+        <figcaption><strong>A · 报警：本地倒计时 30 秒</strong> — CountdownCard + AlertBanner；确认与取消分离防误触。</figcaption>
+      </figure>
+
+      <!-- 状态 B：报警 · 求助已发起 -->
+      <figure class="phone-wrap">
+        <div class="phone" role="img" aria-label="骑手端：求助已发起，等待云端转发与家属回执">
+          <div class="statusbar"><span>21:14</span><span>5G · 电量 78%</span></div>
+          <div class="banner banner--solid-danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            <div>
+              <strong>求助已发起 · SOS</strong>
+              <span>21:14:32 · 事件 #SOS-7f3a</span>
+            </div>
+          </div>
+
+          <div class="card status-card">
+            <div class="srow"><span class="k">设备连接</span><span class="v ok">在线</span></div>
+            <div class="srow"><span class="k">定位时效</span><span class="v ok">刚更新（3 秒前）</span></div>
+            <div class="srow"><span class="k">云端转发</span><span class="v wait">已请求 · 等待回执</span></div>
+            <div class="srow"><span class="k">家属通知</span><span class="v wait">已请求 · 等待回执</span></div>
+            <div class="srow"><span class="k">电量</span><span class="v">78%</span></div>
+          </div>
+
+          <div class="card">
+            <ul class="timeline">
+              <li class="t-done"><time>21:14:02</time>检测到疑似摔倒（设备本地）</li>
+              <li class="t-done"><time>21:14:32</time>倒计时结束 · 已自动发起求助（设备本地）</li>
+              <li class="t-now"><time>21:14:33</time>已上传云端 · 等待家属端回执</li>
+            </ul>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn--outline">查看位置</button>
+            <button type="button" class="btn btn--ghost">关闭提示</button>
+          </div>
+          <p class="hint">已发起后不显示“已送达/已读”——只有收到明确回执才更新为“已送达 / 已读”。取消仅在倒计时内提供。</p>
+        </div>
+        <figcaption><strong>B · 报警：求助已发起</strong> — 等待云端转发 / 等待回执；不以发送成功冒充送达。</figcaption>
+      </figure>
+
+      <!-- 状态 C：取消 -->
+      <figure class="phone-wrap">
+        <div class="phone" role="img" aria-label="骑手端：求助已取消">
+          <div class="statusbar"><span>21:14</span><span>5G · 电量 78%</span></div>
+          <div class="banner banner--success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></svg>
+            <div>
+              <strong>已取消</strong>
+              <span>21:14:19 · 由骑手在倒计时内取消（未上报云端）</span>
+            </div>
+          </div>
+
+          <div class="card status-card">
+            <div class="srow"><span class="k">求助状态</span><span class="v ok">已取消（无告警）</span></div>
+            <div class="srow"><span class="k">设备连接</span><span class="v ok">在线</span></div>
+            <div class="srow"><span class="k">定位时效</span><span class="v ok">刚更新（2 秒前）</span></div>
+            <div class="srow"><span class="k">电量</span><span class="v">78%</span></div>
+          </div>
+
+          <button type="button" class="btn btn--outline btn--xl">返回首页</button>
+          <p class="hint">取消后的反馈与求助不同：绿色成功图标 + “已取消”文字 + 无告警音。<strong>断网时</strong>取消只认设备端离线确认键（长按 2 秒），App 不可用。</p>
+        </div>
+        <figcaption><strong>C · 取消：已取消</strong> — 仅倒计时内有效；取消与确认位置分离、反馈不同。</figcaption>
+      </figure>
+
+      <!-- 状态 D：离线 -->
+      <figure class="phone-wrap">
+        <div class="phone" role="img" aria-label="骑手端：网络不可用，本地已报警，等待联网后补传">
+          <div class="statusbar"><span>21:15</span><span>无网络 · 电量 64%</span></div>
+          <div class="banner banner--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l22 22"/><path d="M16.7 12.7a6 6 0 0 0-3.7-1.7"/><path d="M5 12.5a10 10 0 0 1 4.2-2.4"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M8.5 16.2a5 5 0 0 1 6.8-.6"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            <div>
+              <strong>网络不可用 · 本地已记录</strong>
+              <span>联网后自动补传；本地已报警，远程求助待发送</span>
+            </div>
+          </div>
+
+          <div class="card status-card">
+            <div class="srow"><span class="k">求助状态</span><span class="v bad">本地已报警 · 待补传</span></div>
+            <div class="srow"><span class="k">设备连接</span><span class="v bad">离线（断网）</span></div>
+            <div class="srow"><span class="k">最后已知位置</span><span class="v warn">3 分钟前</span></div>
+            <div class="srow"><span class="k">本地事件</span><span class="v">evt-0042 · 21:15:02</span></div>
+            <div class="srow"><span class="k">电量</span><span class="v">64%</span></div>
+          </div>
+
+          <div class="card">
+            <p style="margin:0 0 4px;font-size:13px;font-weight:600">断网时还能做什么</p>
+            <p style="margin:0;font-size:13px;color:var(--text-secondary)">倒计时内：长按<strong>离线确认键 2 秒</strong>取消（设备端执行，恢复联网后补传“已取消”）。已发出：保持设备开机，联网后按原事件时间自动补传。</p>
+          </div>
+          <p class="hint">位置必须带“最后已知 / 时间”，不得把旧位置当成实时位置。</p>
+        </div>
+        <figcaption><strong>D · 离线：本地已报警，待补传</strong> — 明示“离线、待补传、位置时效”；取消只认离线确认键。</figcaption>
+      </figure>
+
+      <!-- 状态 E：送达回执 -->
+      <figure class="phone-wrap">
+        <div class="phone" role="img" aria-label="骑手端：通知回执状态列表">
+          <div class="statusbar"><span>21:15</span><span>5G · 电量 78%</span></div>
+          <h3>通知回执</h3>
+          <p class="muted">事件 #SOS-7f3a · 21:14:32</p>
+
+          <div class="card">
+            <ul class="receipts">
+              <li>
+                <span class="dot dot--done" aria-hidden="true"></span>
+                <div><strong>云端转发（设备 → 云端）</strong>
+                  <span class="sub">已确认 · 21:14:33（设备状态回执）</span></div>
+              </li>
+              <li>
+                <span class="dot dot--done" aria-hidden="true"></span>
+                <div><strong>家属端 App 告警弹窗</strong>
+                  <span class="sub">已读 · 21:14:40（已收到回执）</span></div>
+              </li>
+              <li>
+                <span class="dot dot--done" aria-hidden="true"></span>
+                <div><strong>骑手端 App 弹窗</strong>
+                  <span class="sub">已送达 · 21:14:34（已收到回执）</span></div>
+              </li>
+              <li>
+                <span class="dot dot--wait" aria-hidden="true"></span>
+                <div><strong>QQ 邮箱通知 <span class="chip chip--mock">模拟</span></strong>
+                  <span class="sub">已发送 · 21:14:34（通道无回执 → 不显示“已送达 / 已读”）</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <p class="hint">只有收到明确回执的通道才显示“已送达 / 已读”；邮件等无回执的通道停在“已发送（无回执）”。未接通的外部通道标“模拟”。</p>
+        </div>
+        <figcaption><strong>E · 送达：通知回执</strong> — 已请求 / 已发送 / 已送达 / 已读 的显示规则。</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section aria-labelledby="family-title">
+    <h2 id="family-title">2 · 家属端（Qt 6，Windows）告警详情示例</h2>
+    <p class="section-note">桌面卡片：标题 + 状态 + 时间线 + 位置时效 + 回执状态；操作按钮只做原型展示。</p>
+
+    <div class="desktop" role="img" aria-label="家属端桌面：王师傅 SOS 求助详情">
+      <div class="winbar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>家属端（Qt 6 Widgets · 浅色）— 告警详情 · 示例数据</span></div>
+      <div class="winbody">
+        <div class="dhead">
+          <div>
+            <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="display:inline-flex;color:var(--danger)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+              王师傅 · 求助（SOS）
+              <span class="chip chip--danger">求助中</span>
+            </h3>
+            <p>21:14:32 发出 · 事件 #SOS-7f3a · 设备 在线 · 电量 78%</p>
+          </div>
+          <div class="btn-row" style="flex-wrap:wrap">
+            <button type="button" class="btn btn--primary">查看位置</button>
+            <button type="button" class="btn btn--outline">联系骑手</button>
+          </div>
+        </div>
+
+        <div class="dgrid">
+          <div class="kcard">
+            <h4>位置（最后已知 · 带时间）</h4>
+            <p>21:14:33 更新 · 精度约 8 米<br><span class="muted">地图画布：静态底图 + 标记（原型略）</span></p>
+          </div>
+          <div class="kcard">
+            <h4>回执状态</h4>
+            <p style="font-size:13px">
+              家属端弹窗：<strong class="ok">已读</strong>（本机）<br>
+              QQ 邮箱通知：已发送（无回执） <span class="chip chip--mock">模拟</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <ul class="timeline">
+            <li class="t-done"><time>21:14:02</time>检测到疑似摔倒（设备本地规则）</li>
+            <li class="t-done"><time>21:14:32</time>倒计时结束 · 自动发起求助（设备本地）</li>
+            <li class="t-done"><time>21:14:33</time>云端已收到（设备状态回执）</li>
+            <li class="t-done"><time>21:14:34</time>已通知家属端（已送达；家属已读 21:14:40）</li>
+            <li class="t-now">尚未确认 · 等待骑手 / 家属确认</li>
+          </ul>
+        </div>
+
+        <p class="hint">若骑手在倒计时内取消：本卡改为“已取消 · 21:14:19（骑手取消）”，不再持续提醒，不弹出告警音。不能用“已签收 / 已到场 / 救援人员在路上”等无证据结论。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <section aria-labelledby="rules-title">
+    <h2 id="rules-title">3 · 规则对照（来自 ui-light.md 与 ux-flows.md）</h2>
+    <ul class="rules">
+      <li><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>不只靠颜色</strong>危险 = 红色 + 图标 + 文字（如 “求助已发起 · SOS”）。</li>
+      <li><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 12h6"/></svg>确认 / 取消分离</strong>位置分开、文案不同、反馈不同（红色求助 vs 绿色已取消）。</li>
+      <li><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></svg>无回执不称“送达/已读”</strong>未收到明确回执只能显示“已请求 / 已发送（无回执）”。</li>
+      <li><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>未接外部接口标“模拟”</strong>如 QQ 邮箱 / 高德 / 饿了么授权前，界面持续标注“模拟”。</li>
+      <li><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>位置必须带时效</strong>显示“最后已知位置 · N 分钟前”，旧位置不得当实时位置。</li>
+      <li><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>骑行中只显示四项</strong>设备连接、电量、定位时效、求助状态；其他信息留到安全停留时。</li>
+    </ul>
+  </section>
+
+  </main>
+
+  <footer>
+    SDH V3.2 · docs/design/prototypes/status-prototype.html ｜ 配套：docs/design/ui-light.md、docs/week01/ux-flows.md、docs/design/data-schema.md ｜ 2026-12-16
+  </footer>
+</div>
+</body>
+</html>

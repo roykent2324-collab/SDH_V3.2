@@ -16,8 +16,8 @@
 
 ## 定型方案（V3.2 双摄）
 
-- **头盔端**：ESP32-S3 — IMU 100 Hz 采样（50 Hz 可配）、SOS / PTT 语音 / 离线确认按键、INMP441 + MAX98357A + 骨传导、本地声光与本地确认计时。
-- **边缘计算盒**：野火鲁班猫 5（RK3588，4 GB + 32 GB eMMC + 128 GB 高耐久 TF 卡）— 前后双摄 UVC、RKNN YOLO11n、H.264 分片录像、4G/GNSS、USB SDH3 网关。
+- **头盔端**：ESP32-S3 — IMU（QMI8658C）100 Hz 采样（50 Hz 可配）、SOS / PTT 语音（环形金属自复位带灯按键）/ 离线确认按键、音频（LU-ASR01 板集成功放 + 麦克风 → 8Ω 1W 骨传导，仅骨传导不用扬声器）、本地声光与本地确认计时。
+- **边缘计算盒**：野火鲁班猫 5（RK3588，4 GB + 32 GB eMMC + 32 GB TF 卡，约 7 天清理）— 前后双摄 UVC、RKNN YOLO11n、H.264 分片录像、4G/GNSS、USB SDH3 网关。
 - **云端**：FastAPI + PostgreSQL + MQTT + Redis + AI 网关（ASR / 对话 / VLM / TTS `zh-CN-XiaoyiNeural`）。
 - **客户端**：Qt 6（C++ Widgets，浅色）管理端 / 家属端 / 骑手 Windows 工作台；Android 骑手端（Kotlin，浅色重绘 UI）。
 - **关键约定**：独立按键 PTT——按住说话、松开提交，无唤醒词；双摄定版（前 + 后，不承诺 360° 全景拼接，左右为已知盲区）；全部界面浅色主题；24 项功能编号 F01–F24 分期交付，先做 F16 / F19 / F22 / F24 四项进阶。
