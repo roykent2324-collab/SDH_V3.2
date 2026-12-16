@@ -13,7 +13,7 @@
 
 - 4 个外设（4G、摄像头、ESP32 串口、蓝牙）都挂在同一个 EHCI USB 2.0 控制器（Bus 2）经两级 4 口 HUB 之下，**共享 480 Mbps 上行**；双摄/高码率时需注意带宽。
 - 摄像头节点：`/dev/video20`（采集，`/dev/v4l/by-id/usb-Jieli_Technology_USB_Composite_Device-video-index0`）；`/dev/video21` 为元数据节点（无格式）。
-- TF 卡：`mmcblk1` 29.7 GiB（SD32G）；`mmcblk1p1` 512M vfat `bootfs`（自动挂载 `/media/cat/bootfs`，内容是 Raspberry Pi OS 的 boot 文件）；`mmcblk1p2` 29.2G ext4 `rootfs`。dmesg：`EXT4-fs (mmcblk1p2): couldn't mount RDWR because of unsupported optional features (10000)`（feature 0x10000 = 加密特性，当前内核不支持 RW 挂载）；`mount -o ro` 可挂载（内核先做 journal recovery，随后以 ro 挂载，已卸载）。
+- TF 卡：`mmcblk1` 29.7 GiB（SD32G）；`mmcblk1p1` 512M vfat `bootfs`（自动挂载 `/media/cat/bootfs`，内容是 Raspberry Pi OS 的 boot 文件）；`mmcblk1p2` 29.2G ext4 `rootfs`。dmesg：`EXT4-fs (mmcblk1p2): couldn't mount RDWR because of unsupported optional features (10000)`（feature 0x10000 = 加密特性，当前内核不支持 RW 挂载）；`mount -o ro` 可挂载（内核先做 journal recovery，随后以 ro 挂载，已卸载）。**2026-12-16 21:25 经用户授权整卡格式化为单分区 ext4（标签 `sdh_tf`，UUID `6739b0fb-d548-4683-85e7-db1015815b8d`，挂在 `/mnt/tfcard`，fstab `defaults,noatime,nofail`）；以上为格式化前状态。**
 - 4G：`usb1` 由 NetworkManager 自动连接（`有线连接 4`），`192.168.43.100/24`，默认路由 `via 192.168.43.1`；同时获得公网 IPv6 `2408:8469:adc0:690:.../64` 及 v6 默认路由。
 - ESP32：`/dev/ttyACM0`（`usb-1a86_USB_Single_Serial_5C85000805-if00`，CDC ACM）。**注意**：打开 ttyACM0 时该 USB 设备会断开并重新枚举（dmesg：`usb 2-1.1.3: USB disconnect, device number 12` → 2.3 s 后 device 13；再次 0.2 s），疑似底板自动复位或供电跌落；未读到串口输出，固件状态未验证。
 
@@ -23,7 +23,8 @@
 |---|---|---|
 | 摄像头格式 | `v4l2-ctl -d /dev/video20 --list-formats-ext` | MJPG：1920×1080 / 1280×720 / 640×480 / 480×320 / 720×480 @30 fps；YUYV：640×480@22、320×240@30/25 |
 | 摄像头采集 | `bench/camera_probe.sh --seconds 8 --fps 5 --size 640x480 /dev/video20` | ffmpeg 8 s 采到 189 帧（约 25.6 fps）；**`-framerate 5` 未被相机接受**（DV20 固定约 25–30 fps，需应用层限速）；`camera_probe_204549.log` |
-| TF 写速 | `bench/tfcard_bench.sh /media/cat/bootfs 256` | 256 MiB 写入 10.97 s = **24.5 MB/s**（含 `conv=fsync`）；回读 3.5 GB/s 是 page cache（无意义）；测试文件已删除；`tfcard_bench_204647.log` |
+| TF 写速（格式化前 bootfs） | `bench/tfcard_bench.sh /media/cat/bootfs 256` | 256 MiB 写入 10.97 s = **24.5 MB/s**（含 `conv=fsync`）；回读 3.5 GB/s 是 page cache（无意义）；测试文件已删除；`tfcard_bench_204647.log` |
+| TF 格式化后 1 GiB 写速 | `bench/tfcard_bench.sh /mnt/tfcard 1024`（用户授权整卡格式化后） | 单分区 ext4 `sdh_tf`（29.7G）挂 `/mnt/tfcard`；写入 1024 MiB 用时 40.4 s = **26.6 MB/s**（含 fsync）；回读 6.4 GB/s 为 page cache；`tf_format_212547.log`、`tfcard_bench_formatted_212614.log` |
 | 4G 连通 | `ping -I usb1 223.5.5.5`、`ping -6 2400:3200::1`（root） | IPv4 6/6（19–47 ms，平均 35 ms）；IPv6 4/4（19–28 ms，平均 24 ms）；默认路由 ping 4/4（20–40 ms）；`4g_probe_204751.log` |
 | 4G 下载 | `curl -m 40 https://mirrors.aliyun.com/ubuntu/ls-lR.gz`；`curl -6 https://www.baidu.com` | 40 s 下 33.2 MB（**约 0.83 MB/s ≈ 6.6 Mbps**，`-m 40` 截断，单次采样）；IPv6 访问百度 200 / 0.58 s；`4g_probe_204751.log` |
 | 4G（非 root ping） | `bench/network_probe.sh`（以 cat 运行） | `ping: socket: 不允许的操作` —— 普通用户无 raw socket 权限；带 ping 的基准需 root 或改用 TCP 探测；`network_probe_204711.log` |
@@ -33,7 +34,7 @@
 ## 3. 未达成的 M0 项与阻塞
 
 1. **双摄**：目前只接 1 个 UVC 摄像头；前/后双摄同时 5 fps 写卡未测。
-2. **2 小时并发**：未跑 2 h；TF 卡仅 `bootfs` 可写（430 MB 空闲），2 h@800 kbps 约 720 MB 放不下；29 GB 数据分区（RPi OS）内核不支持 rw 挂载。
+2. **2 小时并发**：2026-12-16 21:27 启动单摄 2 小时并发（单摄 + 4G ping + 系统统计，写格式化后的 `/mnt/tfcard`）；运行 21 分钟至 21:48 时**用户指示不做**，已停止并清理产物（运行期间：43 段录像、ping 253/253 成功、温度约 30–33 °C、可用内存约 3.0 GB、ffmpeg 日志出现 194 B 未细看的告警）。**2 小时并发未完成**；TF 容量问题已解决（格式化后 28 GB 可用）。
 3. **传感器并发**：ESP32 固件/串口数据未就绪（打开 ttyACM0 会触发重枚举，待查）。
 4. 4G 吞吐只有一次 40 s 截断采样（约 6.6 Mbps），不代表峰值；套餐 / 信号强度未记录。
 5. 摄像头自带的 USB 音频接口（snd-usb-audio）未测试。
@@ -50,3 +51,5 @@
 | `esp32_serial_probe_204903.log` | ttyACM0 读取尝试（设备在打开时断开重枚举，无输出） | `775c686e11c27ff3962796af53297a1cc02d1d57792ad7393ad6ad17f5ccca8d` |
 | `m0_soak_rehearsal_205114.log` | 240 s 单摄+4G 并发演练控制台输出（产物已清理） | `4f60510c82a9a31d8e15c54ebbd1bd1a6fb28da6233e7507ffb1aebffa1d2c8b` |
 | `m0_soak_5fps_check.log` | 改 `-vf fps=$FPS` 后 40 s 复测控制台输出（产物已清理） | `a67ce92d39a3f9b6901c04e323af12a3f48e49595b38085f5e5d70b00aaa19e5` |
+| `tf_format_212547.log` | TF 整卡格式化（wipefs + parted + mkfs.ext4，标签 sdh_tf，UUID 6739b0fb…） | `997a3247502c75183f00287fe5eb56ce9a19f00626320fbcf431060884b0ba26` |
+| `tfcard_bench_formatted_212614.log` | 格式化后 /mnt/tfcard 1 GiB 写速 26.6 MB/s | `48bc3b4be39db4454a188ca25042b4124b18291c6bcf3c63d2c04d857b33fed7` |
