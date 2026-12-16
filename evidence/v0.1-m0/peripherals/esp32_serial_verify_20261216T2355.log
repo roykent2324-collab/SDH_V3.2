@@ -1,0 +1,44 @@
+# ESP32-S3 串口链路复核（COM 口 / CH343 / cdc_acm）
+# 时间：2026-12-16 23:55–23:59 CST
+# 板端：RK3588 / Debian 11 / 5.10.160；设备：usb 2-1.1.3 → cdc_acm → /dev/ttyACM0（1a86:55d3，SN 5C85000805）
+# 方法：经 SSH 在板端运行临时探针（python3 + termios/fcntl ioctl TIOCMGET/TIOCMBIS/TIOCMBIC，115200 8N1）
+
+== 0. 背景（23:17:53 起稳定）==
+dmesg: 13623.08 disconnect dev 60 → 13623.38 new 62 → 13624.69 new 63 → cdc_acm ttyACM0（此后 ≥40 分钟无掉线）
+ls -l /dev/ttyACM0: crw-rw---- 1 root dialout 166, 0 12月 16 23:17 /dev/ttyACM0
+
+== 1. 打开串口后的调制解调线状态（TIOCMGET）==
+mode: probe
+opened
+TIOCMGET after open: DTR=1 RTS=1 CTS=1 DSR=0 CAR=0 RNG=0
+read 0
+closed
+（cdc_acm 打开时置 DTR=1、RTS=1；该板自动复位电路中 DTR=1→IO0=LOW、RTS=1→EN=LOW，芯片被按在复位态，故此时读不到数据；关闭后释放）
+（本次打开/读取未产生任何 USB 掉线日志）
+
+== 2. RTS 脉冲复位（DTR=0；RTS 1→0；115200 8N1），读 8 s ==
+mode: reset
+TIOCMGET after open: DTR=1 RTS=1 CTS=1 DSR=0 CAR=0 RNG=0
+during reset (EN low): DTR=0 RTS=1 CTS=1 DSR=0 CAR=0 RNG=0
+after reset: DTR=0 RTS=0 CTS=1 DSR=0 CAR=0 RNG=0
+boot read 231 bytes
+b'ESP-ROM:esp32s3-20210327\n\nBuild:Mar 27 2021\n\nrst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT)\n\nSPIWP:0xee\n\nmode:DIO, clock div:1\n\nload:0x3fce2820,len:0x10cc\n\nload:0x403c8700,len:0xc2c\n\nload:0x403cb700,len:0x30b0\n\nentry 0x403c88b8\n\n'
+（8 s 内仅此 231 字节：ROM 引导日志正常；之后二级引导/应用未在 UART0 输出）
+
+== 3. DTR/RTS 时序进入下载模式（DTR 0→1→0，RTS 1→0）==
+mode: bootloader
+after bootloader seq: DTR=0 RTS=0 CTS=1 DSR=0 CAR=0 RNG=0
+read 117 b'ESP-ROM:esp32s3-20210327\n\nBuild:Mar 27 2021\n\nrst:0x1 (POWERON),boot:0x3 (DOWNLOAD(USB/UART0))\n\nwaiting for download\n\n'
+（下载模式可进入 → 后续 esptool 经 COM 口自动复位烧录可行）
+
+== 4. 复位回正常启动 ==
+mode: reset
+boot read 231 bytes
+b'ESP-ROM:esp32s3-20210327 ... rst:0x1 (POWERON),boot:0xb (SPI_FAST_FLASH_BOOT) ... entry 0x403c88b8\n\n'
+ls -l /dev/ttyACM0 → crw-rw---- 1 root dialout 166, 0 12月 16 23:17 /dev/ttyACM0
+
+== 5. 结论 ==
+- 串口链路（ESP32-S3 UART0 ↔ CH343 ↔ ttyACM0）2026-12-16 23:55 起实测可用：115200 可读 ROM 启动日志；可用 RTS/DTR 复位与进入下载模式；期间打开/读取/复位均未触发 USB 掉线。
+- 之前 23:12–23:14 的反复掉线重连（error -32、attempt power cycle）与现场插拔线材时间吻合（用户确认 4G 模块系其拔掉）；判断为插拔/接触不良所致，不是 cdc_acm 或打开串口引起。2026-12-16 20:49 的“打开即重枚举”记录作废。
+- 现状：flash 内有可启动的二级引导（SPI_FAST_FLASH_BOOT），但引导之后在 UART0 无输出；板上当前不是我们的固件。传感器并发需先烧录测试固件。
+- 使用注意：宿主机程序打开 ttyACM0 后需清除 DTR/RTS（如 pyserial dtr=False, rts=False）再通信，否则 ESP32 被按住复位。

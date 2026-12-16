@@ -2,9 +2,9 @@
 
 | 项 | 内容 |
 |---|---|
-| 结论 | **实机通过（单项）**；M0 完整通过条件（双摄写卡 + 4G + 传感器并发 2 小时）**未完成**：当前只接 1 个摄像头；TF 卡为带内容的树莓派系统卡，29 GB 数据分区在本内核只能只读挂载 |
+| 结论 | **实机通过（单项）**；M0 完整通过条件（双摄写卡 + 4G + 传感器并发 2 小时）**未完成**：当前只接 1 个摄像头；2 小时并发用户暂缓、功耗温升不测；ESP32 串口链路已打通但板上不是我们的固件（无传感器数据流）；TF 卡已格式化就绪（32G，7 天清理） |
 | 版本 | 分支 `m0/week1-foundation`（v0.1-m0） |
-| 日期 / 执行 | 2026-12-16 20:43–20:58 CST，B（Claude 协助），经 `ssh cat@192.168.1.10` |
+| 日期 / 执行 | 2026-12-16 20:43–20:58 CST；23:55–23:59 ESP32 串口复核。B（Claude 协助），经 `ssh cat@192.168.1.10` |
 | 外设清单 | 单摄：Jieli 4c4a:4a55 "USB Composite Device / DV20 USB"（带 USB 音频接口）；TF：SD32G 29.7 GiB（mmcblk1）；4G：Quectel EC200A 2c7c:6005（cdc_ether + 3 个 option AT 口）；ESP32-S3 N16R8 经 USB 串口 1a86:55d3（QinHeng USB Single Serial，SN 5C85000805）→ ttyACM0 |
 
 ## 1. 接入拓扑与快照
@@ -15,7 +15,7 @@
 - 摄像头节点：`/dev/video20`（采集，`/dev/v4l/by-id/usb-Jieli_Technology_USB_Composite_Device-video-index0`）；`/dev/video21` 为元数据节点（无格式）。
 - TF 卡：`mmcblk1` 29.7 GiB（SD32G）；`mmcblk1p1` 512M vfat `bootfs`（自动挂载 `/media/cat/bootfs`，内容是 Raspberry Pi OS 的 boot 文件）；`mmcblk1p2` 29.2G ext4 `rootfs`。dmesg：`EXT4-fs (mmcblk1p2): couldn't mount RDWR because of unsupported optional features (10000)`（feature 0x10000 = 加密特性，当前内核不支持 RW 挂载）；`mount -o ro` 可挂载（内核先做 journal recovery，随后以 ro 挂载，已卸载）。**2026-12-16 21:25 经用户授权整卡格式化为单分区 ext4（标签 `sdh_tf`，UUID `6739b0fb-d548-4683-85e7-db1015815b8d`，挂在 `/mnt/tfcard`，fstab `defaults,noatime,nofail`）；以上为格式化前状态。**
 - 4G：`usb1` 由 NetworkManager 自动连接（`有线连接 4`），`192.168.43.100/24`，默认路由 `via 192.168.43.1`；同时获得公网 IPv6 `2408:8469:adc0:690:.../64` 及 v6 默认路由。
-- ESP32：`/dev/ttyACM0`（`usb-1a86_USB_Single_Serial_5C85000805-if00`，CDC ACM）。**注意**：打开 ttyACM0 时该 USB 设备会断开并重新枚举（dmesg：`usb 2-1.1.3: USB disconnect, device number 12` → 2.3 s 后 device 13；再次 0.2 s），疑似底板自动复位或供电跌落；未读到串口输出，固件状态未验证。
+- ESP32：`/dev/ttyACM0`（`usb-1a86_USB_Single_Serial_5C85000805-if00`，CDC ACM）。**2026-12-16 23:55 复核（见 `esp32_serial_verify_20261216T2355.log`）**：串口链路可用——打开 ttyACM0 后 cdc_acm 置 DTR=1/RTS=1，会把 ESP32 按在复位态（自动复位电路 DTR→IO0、RTS→EN），通信前须清 DTR/RTS；RTS 脉冲复位后 115200 读到 ROM 日志（`ESP-ROM:esp32s3-20210327` … `boot:0xb (SPI_FAST_FLASH_BOOT)` … `entry 0x403c88b8`）；DTR/RTS 时序可进下载模式（`boot:0x3 (DOWNLOAD(USB/UART0)) waiting for download`）；随后 UART0 静默（当前 flash 内不是我们的固件）。23:12–23:14 的反复掉线重连与现场插拔吻合（用户确认 4G 为其拔掉），判断为插拔/接触所致；早先“打开即重枚举”的说法作废。
 
 ## 2. 单项测试结果
 
@@ -28,14 +28,14 @@
 | 4G 连通 | `ping -I usb1 223.5.5.5`、`ping -6 2400:3200::1`（root） | IPv4 6/6（19–47 ms，平均 35 ms）；IPv6 4/4（19–28 ms，平均 24 ms）；默认路由 ping 4/4（20–40 ms）；`4g_probe_204751.log` |
 | 4G 下载 | `curl -m 40 https://mirrors.aliyun.com/ubuntu/ls-lR.gz`；`curl -6 https://www.baidu.com` | 40 s 下 33.2 MB（**约 0.83 MB/s ≈ 6.6 Mbps**，`-m 40` 截断，单次采样）；IPv6 访问百度 200 / 0.58 s；`4g_probe_204751.log` |
 | 4G（非 root ping） | `bench/network_probe.sh`（以 cat 运行） | `ping: socket: 不允许的操作` —— 普通用户无 raw socket 权限；带 ping 的基准需 root 或改用 TCP 探测；`network_probe_204711.log` |
-| ESP32 | `lsusb`、`ls -l /dev/serial/by-id/`、读 `/dev/ttyACM0` | 1a86:55d3 "USB Single Serial"（SN 5C85000805）→ ttyACM0；打开串口触发 USB 断开重枚举，未读到输出；`esp32_serial_probe_204903.log` |
+| ESP32 | `lsusb`、`ls -l /dev/serial/by-id/`、读 `/dev/ttyACM0` | 1a86:55d3 "USB Single Serial"（SN 5C85000805）→ ttyACM0；20:49 打开串口触发 USB 断开重枚举，未读到输出（`esp32_serial_probe_204903.log`）；**23:55 复核已打通，见 `esp32_serial_verify_20261216T2355.log`** |
 | 并发演练 | `bench/m0_soak.sh`（单摄 + 4G ping + 系统统计，输出写 TF bootfs） | ① 240 s：9 段（8×30 s + 尾段 0.2 s），每 30 s 约 3.1 MB（800 kbps 档），共 23.7 MB；ping 47/47 成功；温度 30→37 °C，MemAvailable 3.36→3.00 GiB，load 峰值约 2.5（libx264 软编）。发现 `-framerate 5` 不生效（输出 30 fps + "More than 1000 frames duplicated"），**已把脚本改为 `-vf fps=$FPS`**；② 40 s 复测：`avg_frame_rate=5/1`、30 s 段 150 帧、无告警、ping 8/8。两次产物均已清理，TF 恢复 430 MB 空闲。`m0_soak_rehearsal_205114.log`、`m0_soak_5fps_check.log` |
 
 ## 3. 未达成的 M0 项与阻塞
 
 1. **双摄**：目前只接 1 个 UVC 摄像头；前/后双摄同时 5 fps 写卡未测。
 2. **2 小时并发**：2026-12-16 21:27 启动单摄 2 小时并发（单摄 + 4G ping + 系统统计，写格式化后的 `/mnt/tfcard`）；运行 21 分钟至 21:48 时**用户指示不做**，已停止并清理产物（运行期间：43 段录像、ping 253/253 成功、温度约 30–33 °C、可用内存约 3.0 GB、ffmpeg 日志出现 194 B 未细看的告警）。**2 小时并发未完成**；TF 容量问题已解决（格式化后 28 GB 可用）。
-3. **传感器并发**：ESP32 固件/串口数据未就绪（打开 ttyACM0 会触发重枚举，待查）。
+3. **传感器并发**：ESP32 串口链路已打通（23:55 复核），但板上不是我们的固件、无传感器数据流——需烧录测试固件后再测并发。
 4. 4G 吞吐只有一次 40 s 截断采样（约 6.6 Mbps），不代表峰值；套餐 / 信号强度未记录。
 5. 摄像头自带的 USB 音频接口（snd-usb-audio）未测试。
 
@@ -53,3 +53,4 @@
 | `m0_soak_5fps_check.log` | 改 `-vf fps=$FPS` 后 40 s 复测控制台输出（产物已清理） | `a67ce92d39a3f9b6901c04e323af12a3f48e49595b38085f5e5d70b00aaa19e5` |
 | `tf_format_212547.log` | TF 整卡格式化（wipefs + parted + mkfs.ext4，标签 sdh_tf，UUID 6739b0fb…） | `997a3247502c75183f00287fe5eb56ce9a19f00626320fbcf431060884b0ba26` |
 | `tfcard_bench_formatted_212614.log` | 格式化后 /mnt/tfcard 1 GiB 写速 26.6 MB/s | `48bc3b4be39db4454a188ca25042b4124b18291c6bcf3c63d2c04d857b33fed7` |
+| `esp32_serial_verify_20261216T2355.log` | ESP32-S3 串口链路复核：TIOCMGET、RTS 复位读 ROM 日志、进下载模式、复位回正常启动 | `7e2fb7ac812605ca739a0324601960283d4d7eb914f6090f9e9550a1f300a073` |

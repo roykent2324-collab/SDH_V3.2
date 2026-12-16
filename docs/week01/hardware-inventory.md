@@ -10,7 +10,7 @@
   - **单摄**：Jieli `4c4a:4a55` "DV20 USB" 复合设备（带 USB 音频接口）→ `/dev/video20`（采集；MJPG 640×480 / 1280×720 / 1920×1080 等 @30 fps，实测约 25.6 fps；`-framerate 5` 不被接受，需应用层 `fps` 滤镜/限速）；`/dev/video21` 为元数据节点；**第二路摄像头尚未接入**（用户：先只弄一个摄像头，后续再加）。
   - **TF 卡**：SD32G 29.7 GiB（mmcblk1）。原卡为 Raspberry Pi OS 内容，2026-12-16 经用户授权整卡格式化为单分区 ext4（标签 `sdh_tf`，UUID `6739b0fb-d548-4683-85e7-db1015815b8d`，挂 `/mnt/tfcard`，fstab `nofail`）；1 GiB 写速 **26.6 MB/s**。**策略（用户 2026-12-16）：就用这张 32G，约每 7 天清理一次；不采购 128 GB 卡。**
   - **4G**：移远 EC200A（`2c7c:6005`，cdc_ether + 3 个 AT 口 `ttyUSB0-2`）→ NetworkManager 自动连接 `usb1`，`192.168.43.100/24` + 公网 IPv6，默认路由 `via 192.168.43.1`；ping 平均 24–35 ms（v4/v6），单次 curl 约 0.83 MB/s（截断采样）。
-  - **ESP32-S3 N16R8**：经 USB 串口 `1a86:55d3`（QinHeng USB Single Serial，SN 5C85000805）→ `/dev/ttyACM0`；**打开串口时该 USB 设备断开重枚举**（0.2–2.3 s），未读到串口输出，原因待查（见 M0 阻塞）。
+  - **ESP32-S3 N16R8**：接 COM 口（UART / CH343）→ USB 串口 `1a86:55d3`（QinHeng USB Single Serial，SN 5C85000805）→ `/dev/ttyACM0`。**2026-12-16 23:55 复核可用**：115200 读到 ROM 启动日志（`ESP-ROM:esp32s3-20210327`，`boot:0xb (SPI_FAST_FLASH_BOOT)`，`entry 0x403c88b8`），DTR/RTS 可复位 / 进下载模式（`boot:0x3 (DOWNLOAD(USB/UART0)) waiting for download`）；打开端口默认 DTR=1/RTS=1 会按住芯片复位，通信前须清 DTR/RTS。当前 flash 引导后 UART0 静默（不是我们的固件）；早先“打开即重枚举”为插拔 / 接触所致（用户确认 4G 模块系其拔掉）。
   - 四个外设（4G / 摄像头 / ESP32 串口 / 蓝牙）共用同一个 EHCI USB 2.0 控制器（Bus 2，480 Mbps，经两级 4 口 HUB）。
 - **其它板载资源**：ES8388 codec（card 3，播放 + 采集）、DP/HDMI 音频卡、`sys_led`、gpiochip0/32/64/96/128/493/509、i2c-0/1/2/7/9/10/11、ttyS4/ttyS7；无 spidev。Wi-Fi/BT 为 RTL8822CE（wlan0 存在但 down）。
 - **加速/媒体栈**：RKNPU 驱动 v0.9.8；`librknnrt.so` / `librknn_api.so` 存在；无 rkllm 库。ffmpeg 4.3.8 有 libx264 / h264_v4l2m2m / h264_omx、**无 h264_rkmpp**；GStreamer rockchip1(1.14) + librockchip_mpp(1.5.0) 已装。
@@ -22,7 +22,7 @@
 |---|---|---|---|---|---|
 | 边缘计算板 | 1 套 | 野火鲁班猫 5，RK3588 4 GB + 32 GB eMMC；底板型号以丝印为准 | 用户采购、V3.2 计划 | 已核实（远程）：LubanCat-5IO / RK3588 8 核 / 4 GB / eMMC 29.3 GB / Debian 11 内核 5.10.160；底板丝印待对照 | 已核实（板卡标识；丝印待现场） |
 | 存储卡 | 1 张 | 用现有 SD32G（用户决定：不买 128 GB，约 7 天清理一次） | 用户 2026-12-16 | mmcblk1 29.7 GiB；已格式化为单分区 ext4 `sdh_tf`，挂 `/mnt/tfcard`，1 GiB 写速 26.6 MB/s | 已核实（就绪） |
-| 微控制器 | 1 块 | ESP32-S3 N16R8 | 用户 | 已接入：经 USB 串口 1a86:55d3（SN 5C85000805）→ ttyACM0；打开串口会断开重枚举，待查；板载 Flash/PSRAM 待固件确认 | 已接入（串口异常待查） |
+| 微控制器 | 1 块 | ESP32-S3 N16R8 | 用户 | 已接入：接 COM 口（CH343）经 USB 串口 1a86:55d3（SN 5C85000805）→ ttyACM0；2026-12-16 23:55 复核串口可用（ROM 日志 / 复位 / 下载模式均可）；当前 flash 引导后静默（非我方固件） | 已接入（串口已打通；缺我们的固件） |
 | 摄像头 | 2 个（定版，第 2 个后补） | 前后广角 UVC，优先支持 MJPEG，640×480≥5 fps | V3.2 计划 | 已接入 1 个：Jieli DV20 USB（4c4a:4a55）→ /dev/video20（MJPG 640×480@30 等，带 USB 音频）；实测约 25.6 fps；**第 2 个未接（用户：先只弄一个，后续再加）** | 单摄已核实（双摄待接） |
 
 ## 2. 传感器与执行器
@@ -82,5 +82,5 @@
 2. 底板丝印对照 `/proc/device-tree/model`（`LubanCat-5IO` 与文档 5-BTB 的对应关系）。
 3. 确认 PTT 键、离线确认键与 ESP32 的 GPIO 接线，更新 `wiring.md`。
 4. LU-ASR01 板（功放 + 麦克风）、骨传导与 ESP32 的接线方式，更新 `wiring.md`。
-5. ESP32-S3 串口打开即 USB 重枚举的现场排查（换数据线 / 换 USB 口 / 确认底板型号与 BOOT/EN 电路）。
+5. ~~ESP32-S3 串口重枚举排查~~ → 已完成（2026-12-16 23:55 复核：链路可用，掉线系插拔 / 接触）；剩：烧录测试固件。
 6. 填完本表后更新 M0 记录。

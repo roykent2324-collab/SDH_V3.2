@@ -10,6 +10,8 @@
 - 断电/断网时安全事件写 NVS 队列；平台重试按 1/2/4/8 s 退避（上限 60 s）。
 - 删除旧工程 esp-sr 唤醒词/命令词；不复用旧仓堆叠代码，只按模块移植并配套测试。
 
+- 串口要点（COM 口 / CH343 → RK3588 `/dev/ttyACM0`，2026-12-16 23:55 实测，见 `evidence/v0.1-m0/peripherals/esp32_serial_verify_20261216T2355.log`）：115200 8N1 可读 ROM 启动日志；宿主机打开端口后须清 DTR/RTS（如 pyserial `dtr=False, rts=False`）再通信，否则自动复位电路把芯片按住复位；RTS 脉冲 = 复位（DTR=0，RTS 1→0）；下载模式时序 DTR 0→1→0、RTS 1→0（ROM 打印 `DOWNLOAD(USB/UART0)`）。数据链路口（原生 USB 口 CDC 或 COM 口）在 M1 契约冻结时定。
+
 约束：
 - 键位接线以 `docs/week01/wiring.md` 与 `docs/week01/hardware-inventory.md` 为准；PTT/离线确认键 GPIO 尚未确认（待定）。
 - 当前无源码；进场时间见 `docs/milestones/M0.md` 与 `docs/engineering-rules.md`。
