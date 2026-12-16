@@ -1,0 +1,72 @@
+有线连接 1:0d88b533-ba65-385f-a0ad-09f39964b609:802-3-ethernet:eth0
+有线连接 2:9700f302-8e8d-3cc4-9d05-23d5f711d59e:802-3-ethernet:
+有线连接 3:0843753d-581f-3d5d-ab81-6fd2d50b128c:802-3-ethernet:
+---
+ipv4.method:                            auto
+ipv4.addresses:                         --
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv6.method:                            auto
+connection.autoconnect:                 是
+connection.autoconnect-retries:         -1 (default)
+---
+8月 26 03:23:03 lubancat NetworkManager[721]: <warn>  [1724613783.3458] dhcp4 (eth0): request timed out
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.3460] dhcp4 (eth0): state changed unknown -> timeout
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.3462] device (eth0): state change: ip-config -> failed (reason 'ip-config-unavailable', sys-iface-state: 'managed')
+8月 26 03:23:03 lubancat NetworkManager[721]: <warn>  [1724613783.3523] device (eth0): Activation: failed for connection '有线连接 1'
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.3534] device (eth0): state change: failed -> disconnected (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4112] dhcp4 (eth0): canceled DHCP transaction
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4124] dhcp4 (eth0): state changed timeout -> terminated
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4415] device (eth0): Activation: starting connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4424] device (eth0): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4462] device (eth0): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4490] device (eth0): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:03 lubancat NetworkManager[721]: <info>  [1724613783.4508] dhcp4 (eth0): activation: beginning transaction (timeout in 45 seconds)
+8月 26 03:23:48 lubancat NetworkManager[721]: <warn>  [1724613828.3456] dhcp4 (eth0): request timed out
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.3458] dhcp4 (eth0): state changed unknown -> timeout
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.3462] device (eth0): state change: ip-config -> failed (reason 'ip-config-unavailable', sys-iface-state: 'managed')
+8月 26 03:23:48 lubancat NetworkManager[721]: <warn>  [1724613828.3607] device (eth0): Activation: failed for connection '有线连接 1'
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.3641] device (eth0): state change: failed -> disconnected (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4079] dhcp4 (eth0): canceled DHCP transaction
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4080] dhcp4 (eth0): state changed timeout -> terminated
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4283] device (eth0): Activation: starting connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4286] device (eth0): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4301] device (eth0): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4339] device (eth0): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:23:48 lubancat NetworkManager[721]: <info>  [1724613828.4348] dhcp4 (eth0): activation: beginning transaction (timeout in 45 seconds)
+8月 26 03:24:33 lubancat NetworkManager[721]: <warn>  [1724613873.3459] dhcp4 (eth0): request timed out
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.3462] dhcp4 (eth0): state changed unknown -> timeout
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.3466] device (eth0): state change: ip-config -> failed (reason 'ip-config-unavailable', sys-iface-state: 'managed')
+8月 26 03:24:33 lubancat NetworkManager[721]: <warn>  [1724613873.3574] device (eth0): Activation: failed for connection '有线连接 1'
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.3605] device (eth0): state change: failed -> disconnected (reason 'none', sys-iface-state: 'managed')
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.3945] dhcp4 (eth0): canceled DHCP transaction
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.3946] dhcp4 (eth0): state changed timeout -> terminated
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.4175] device (eth0): Activation: starting connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.4180] device (eth0): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.4200] device (eth0): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.4220] device (eth0): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:24:33 lubancat NetworkManager[721]: <info>  [1724613873.4229] dhcp4 (eth0): activation: beginning transaction (timeout in 45 seconds)
+8月 26 03:25:18 lubancat NetworkManager[721]: <warn>  [1724613918.3458] dhcp4 (eth0): request timed out
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.3459] dhcp4 (eth0): state changed unknown -> timeout
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.3462] device (eth0): state change: ip-config -> failed (reason 'ip-config-unavailable', sys-iface-state: 'managed')
+8月 26 03:25:18 lubancat NetworkManager[721]: <warn>  [1724613918.3619] device (eth0): Activation: failed for connection '有线连接 1'
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.3680] device (eth0): state change: failed -> disconnected (reason 'none', sys-iface-state: 'managed')
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.4079] dhcp4 (eth0): canceled DHCP transaction
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.4080] dhcp4 (eth0): state changed timeout -> terminated
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3499] device (eth0): Activation: starting connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3504] device (eth0): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3561] device (eth0): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3595] device (eth0): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3604] dhcp4 (eth0): activation: beginning transaction (timeout in 45 seconds)
+8月 26 03:31:03 lubancat NetworkManager[721]: <warn>  [1724614263.3460] dhcp4 (eth0): request timed out
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.3462] dhcp4 (eth0): state changed unknown -> timeout
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.3465] device (eth0): state change: ip-config -> failed (reason 'ip-config-unavailable', sys-iface-state: 'managed')
+8月 26 03:31:03 lubancat NetworkManager[721]: <warn>  [1724614263.3634] device (eth0): Activation: failed for connection '有线连接 1'
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.3641] device (eth0): state change: failed -> disconnected (reason 'none', sys-iface-state: 'managed')
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.3846] dhcp4 (eth0): canceled DHCP transaction
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.3847] dhcp4 (eth0): state changed timeout -> terminated
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.3900] device (eth0): Activation: starting connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.4046] device (eth0): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.4067] device (eth0): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.4086] device (eth0): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:31:03 lubancat NetworkManager[721]: <info>  [1724614263.4097] dhcp4 (eth0): activation: beginning transaction (timeout in 45 seconds)

@@ -1,0 +1,7 @@
+[12:51:14] start seconds=240 fps=5 size=640x480 enc=libx264 out=/media/cat/bootfs/sdh_m0_soak_rehearsal
+[12:51:14] cams=/dev/video20
+[12:51:14] cam1=/dev/video20
+[12:55:10] remaining 4s; /media/cat/bootfs/sdh_m0_soak_rehearsal df: 407MB free
+[12:55:15] duration reached
+[12:55:15] stopping...
+[12:55:15] stopped. output=/media/cat/bootfs/sdh_m0_soak_rehearsal

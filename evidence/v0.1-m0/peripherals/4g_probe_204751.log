@@ -1,0 +1,24 @@
+== whoami ==
+root
+== ping via usb1 ==
+--- 223.5.5.5 ping statistics ---
+6 packets transmitted, 6 received, 0% packet loss, time 5008ms
+rtt min/avg/max/mdev = 19.405/34.951/46.959/9.410 ms
+== ping default ==
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 19.500/26.855/39.877/7.755 ms
+== ping6 2400:3200::1 ==
+--- 2400:3200::1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3005ms
+rtt min/avg/max/mdev = 18.993/23.604/28.025/3.278 ms
+== curl speed mirrors.aliyun ls-lR.gz ==
+http=200 time=39.999154 size=33209612 speed_Bps=830261 ip=116.170.82.54
+== curl -6 baidu ==
+http=200 time=0.579411 ip=2408:8756:c52:1a18:0:ff:b030:7606
+== usb1 stats ==
+    78834454   60468    0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    2549409    33147    0       0       0       0       
+== tf test file leftover ==
+ls: 无法访问 '/media/cat/bootfs/sdh_tf_test*': 没有那个文件或目录

@@ -1,0 +1,51 @@
+output dir: bench/results/camera-20261216T124549Z
+===== /dev/video20 =====
+## device: /dev/video20
+crw-rw----+ 1 root video 81, 23 12月 16 20:27 /dev/video20
+## by-path matches:
+lrwxrwxrwx 1 root root 13 12月 16 20:27 platform-fc880000.usb-usb-0:1.1.4:1.0-video-index0 -> ../../video20
+## formats:
+ioctl: VIDIOC_ENUM_FMT
+	Type: Video Capture
+
+	[0]: 'MJPG' (Motion-JPEG, compressed)
+		Size: Discrete 1280x720
+			Interval: Discrete 0.033s (30.000 fps)
+		Size: Discrete 640x480
+			Interval: Discrete 0.033s (30.000 fps)
+		Size: Discrete 480x320
+			Interval: Discrete 0.033s (30.000 fps)
+		Size: Discrete 720x480
+			Interval: Discrete 0.033s (30.000 fps)
+		Size: Discrete 1920x1080
+			Interval: Discrete 0.033s (30.000 fps)
+	[1]: 'YUYV' (YUYV 4:2:2)
+		Size: Discrete 640x480
+			Interval: Discrete 0.045s (22.000 fps)
+		Size: Discrete 320x240
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.040s (25.000 fps)
+## capture 640x480@5 for 8s (frames to null):
+frame=169
+fps=25.70
+out_time_us=7233333
+progress=continue
+frame=182
+fps=25.69
+out_time_us=7733333
+progress=continue
+frame=189
+fps=25.59
+out_time_us=8000000
+progress=end
+===== /dev/video21 =====
+## device: /dev/video21
+crw-rw----+ 1 root video 81, 24 12月 16 20:27 /dev/video21
+## by-path matches:
+lrwxrwxrwx 1 root root 13 12月 16 20:27 platform-fc880000.usb-usb-0:1.1.4:1.0-video-index1 -> ../../video21
+## formats:
+ioctl: VIDIOC_ENUM_FMT
+	Type: Video Capture
+
+## capture 640x480@5 for 8s (frames to null):
+done. see bench/results/camera-20261216T124549Z

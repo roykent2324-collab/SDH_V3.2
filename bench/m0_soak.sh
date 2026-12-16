@@ -69,8 +69,8 @@ for cam in "${CAMS[@]}"; do
   mkdir -p "$OUT/cam$i"
   say "cam$i=$cam"
   ( ffmpeg -hide_banner -loglevel warning -nostdin \
-      -f v4l2 -input_format mjpeg -video_size "$SIZE" -framerate "$FPS" -i "$cam" \
-      -c:v "$ENC" -b:v 800k -g "$((FPS * 2))" \
+      -f v4l2 -input_format mjpeg -video_size "$SIZE" -i "$cam" \
+      -vf "fps=$FPS" -c:v "$ENC" -b:v 800k -g "$((FPS * 2))" \
       -f segment -segment_time 30 -reset_timestamps 1 -strftime 1 \
       "$OUT/cam$i/seg_%Y%m%d_%H%M%S.mp4" >> "$OUT/cam$i/ffmpeg.log" 2>&1 ) &
   PIDS+=($!)

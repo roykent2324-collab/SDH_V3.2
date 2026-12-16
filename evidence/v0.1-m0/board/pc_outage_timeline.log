@@ -1,0 +1,29 @@
+== 2026-12-16 19:39:55 stability check ==
+来自 fe80::af7c:bb17:e468:8127%14 的回复: 时间=2ms 
+
+fe80::af7c:bb17:e468:8127%14 的 Ping 统计信息:
+    数据包: 已发送 = 15，已接收 = 15，丢失 = 0 (0% 丢失)，
+往返行程的估计时间(以毫秒为单位):
+    最短 = 2ms，最长 = 2ms，平均 = 2ms
+banner: SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3
+
+== reachability timeline (PC side, ping6 link-local) ==
+19:35:xx UP   ping 2ms, SSH banner ok (manual probes)
+~19:36:30 DOWN (connection reset during ssh kex, then ping unreachable; exact second not logged)
+19:37:15 DOWN (monitor armed)
+19:39:35 UP   (monitor)
+19:39:55 check 15/15 ping ok, 2ms, banner ok
+19:40:18 DOWN (monitor)  -> up window ~43 s
+19:40:21 UP   (monitor; 19:40:46-19:41:01 tcp:22 19/20 ok)
+19:41:03 DOWN (monitor; tcp:22 timeout at 19:41:03)  -> up window 19:40:21..19:41:03 = 42 s
+note: two consecutive up windows measured ~42-43 s (19:39:35-19:40:18, 19:40:21-19:41:03); down gaps: 3 s then ?; looks periodic ~45 s cycle or flaky link. Root cause TBD.
+19:41:06 UP (monitor)
+19:41:47 single ping timeout (1 packet lost)
+19:41:48 DOWN (monitor)  19:41:51 UP (monitor)   down ~3 s
+19:42:32..19:42:50+ continuous ping FAIL (>=19 s)  DOWN (monitor 19:42:33)
+75s sample 19:41:36-19:42:51 (1/s): ...........X............................................XXXXXXXXXXXXXXXXXXX
+up windows observed: 19:39:35-19:40:18 (43s), 19:40:21-19:41:03 (42s), 19:41:06-19:41:48 (42s), 19:41:51-19:42:32 (41s) => ~42s up, down 3s..minutes
+19:47:35 UP (monitor)  -> previous DOWN 19:42:33, gap 5m02s
+19:47:43-44 key auth retest via relay (BatchMode): still Permission denied (publickey,password) for cat/lubancat/root/debian
+19:48:18 DOWN (monitor)  -> up window 19:47:35-19:48:18 = 43 s
+19:48:21 UP (monitor)  -> down gap 3 s again; up window starts

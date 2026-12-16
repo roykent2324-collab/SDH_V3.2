@@ -3,10 +3,15 @@
 状态：**初稿**（从旧文档与已知信息预填，待 A 现场核实）｜日期：2026-12-16
 说明：现场核实后把“结果”列填上并勾选 ☐；照片与序列号放 `evidence/v0.1-m0/hardware/`（发布前检查不泄露个人信息）。依据：需求说明书（F01–F24）、`信息/硬件.docx`、`1008计划.docx`、V3.2 开发计划第三章。
 
-## 0. 实机核实（2026-12-16 登录板子远程读取，详见 `docs/week01/board-access.md` 与 `evidence/v0.1-m0/board/`）
+## 0. 实机核实（2026-12-16 登录板子远程读取，详见 `docs/week01/board-access.md`、`evidence/v0.1-m0/board/` 与 `evidence/v0.1-m0/peripherals/README.md`）
 
 - **主控板**：device-tree `Embedfire LubanCat-5IO`（compatible `rockchip,rk3588-lubancat-5io`），RK3588 8 核、4 GB RAM（3.8 GiB 可用）、eMMC 29.3 GB（根分区 ext4 已用 4.0 GB）、Debian 11 / 内核 5.10.160、主机名 `lubancat`。底板丝印对照待 A 现场确认。
-- **当前接入状态**：`lsblk` 无 mmcblk1 → **未插 TF 卡**；`lsusb` 只有 Terminus 4 口 HUB 与 Realtek Bluetooth（RTL8822CE 组合模块）→ **未接 UVC 摄像头、4G 模块、ESP32**；`/dev/video0..19` 只有 rkcif/rkisp 平台节点。
+- **外设接入（2026-12-16 20:43 确认）**：
+  - **单摄**：Jieli `4c4a:4a55` "DV20 USB" 复合设备（带 USB 音频接口）→ `/dev/video20`（采集；MJPG 640×480 / 1280×720 / 1920×1080 等 @30 fps，实测约 25.6 fps；`-framerate 5` 不被接受，需应用层 `fps` 滤镜/限速）；`/dev/video21` 为元数据节点；**第二路摄像头尚未接入**。
+  - **TF 卡**：SD32G 29.7 GiB（mmcblk1）；p1 `bootfs` vfat 512M（自动挂载 `/media/cat/bootfs`，内容为 Raspberry Pi OS boot 文件）；p2 `rootfs` ext4 29.2G 含加密特性（0x10000），本内核 rw 挂载失败（`couldn't mount RDWR because of unsupported optional features`），只能 ro；bootfs 写速 **24.5 MB/s**（256 MiB，含 fsync）。
+  - **4G**：移远 EC200A（`2c7c:6005`，cdc_ether + 3 个 AT 口 `ttyUSB0-2`）→ NetworkManager 自动连接 `usb1`，`192.168.43.100/24` + 公网 IPv6，默认路由 `via 192.168.43.1`；ping 平均 24–35 ms（v4/v6），单次 curl 约 0.83 MB/s（截断采样）。
+  - **ESP32-S3 N16R8**：经 USB 串口 `1a86:55d3`（QinHeng USB Single Serial，SN 5C85000805）→ `/dev/ttyACM0`；**打开串口时该 USB 设备断开重枚举**（0.2–2.3 s），未读到串口输出，固件状态待查。
+  - 四个外设（4G / 摄像头 / ESP32 串口 / 蓝牙）共用同一个 EHCI USB 2.0 控制器（Bus 2，480 Mbps，经两级 4 口 HUB）。
 - **其它板载资源**：ES8388 codec（card 3，播放 + 采集）、DP/HDMI 音频卡、`sys_led`、gpiochip0/32/64/96/128/493/509、i2c-0/1/2/7/9/10/11、ttyS4/ttyS7；无 spidev。Wi-Fi/BT 为 RTL8822CE（wlan0 存在但 down）。
 - **加速/媒体栈**：RKNPU 驱动 v0.9.8；`librknnrt.so` / `librknn_api.so` 存在；无 rkllm 库。ffmpeg 4.3.8 有 libx264 / h264_v4l2m2m / h264_omx、**无 h264_rkmpp**；GStreamer rockchip1(1.14) + librockchip_mpp(1.5.0) 已装。
 - 传感器、语音、按键、电源等仍需 A 现场核对（远程不可见）。
@@ -16,9 +21,9 @@
 | 项 | 数量 | 预期 / 已知 | 来源 | 现场核实（型号 / 序列号 / 备注） | 状态 |
 |---|---|---|---|---|---|
 | 边缘计算板 | 1 套 | 野火鲁班猫 5，RK3588 4 GB + 32 GB eMMC；**待确认底板是 5-BTB 还是标准款** | 用户采购、V3.2 计划 | 已核实（远程）：LubanCat-5IO / RK3588 8 核 / 4 GB / eMMC 29.3 GB / Debian 11 内核 5.10.160；底板丝印待对照 | 已核实（板卡标识；丝印待现场） |
-| 存储卡 | 1 + 1 张 | 128 GB 高耐久 TF 卡（正式）+ 备用测试卡（损坏测试） | V3.2 计划 §3 | ☐ 容量 / 实测写速 / 卡槽位置；**当前未插卡**（lsblk 无 mmcblk1） | **待采购** |
-| 微控制器 | 1 块 | ESP32-S3（旧资料写 N16R8，`信息/硬件.docx` 写 ESP32-S3N816R，以丝印为准） | 旧资料 | ☐ 板载 Flash/PSRAM 型号、丝印 | 待核实 |
-| 摄像头 | 2 个（定版） | 前后广角 UVC，优先支持 MJPEG，640×480≥5 fps；旧计划已购 4 个 USB 摄像头，选 2 个做双摄 | 1008 计划 | ☐ 型号、支持格式（`v4l2-ctl --list-formats-ext`）、暗光/对焦、前后线束标记；**当前 USB 无 UVC 接入** | 待核实（未接入） |
+| 存储卡 | 1 + 1 张 | 128 GB 高耐久 TF 卡（正式）+ 备用测试卡（损坏测试） | V3.2 计划 §3 | 当前临时用 SD32G（mmcblk1，29.7 GiB，带 Raspberry Pi OS 内容：p1 bootfs vfat 512M / p2 rootfs ext4 只能 ro）；bootfs 写速 24.5 MB/s（256 MiB）；正式卡仍**待采购** | 部分核实（临时卡） |
+| 微控制器 | 1 块 | ESP32-S3（旧资料写 N16R8，`信息/硬件.docx` 写 ESP32-S3N816R，以丝印为准） | 旧资料 | 已接入：ESP32-S3 N16R8 经 USB 串口 1a86:55d3（SN 5C85000805）→ ttyACM0；打开串口会断开重枚举，待查；板载 Flash/PSRAM 待固件确认 | 已接入（固件待开发） |
+| 摄像头 | 2 个（定版） | 前后广角 UVC，优先支持 MJPEG，640×480≥5 fps；旧计划已购 4 个 USB 摄像头，选 2 个做双摄 | 1008 计划 | 已接入 1 个：Jieli DV20 USB（4c4a:4a55）→ /dev/video20（MJPG 640×480@30 等，带 USB 音频）；640×480 实测约 25.6 fps；**第 2 个未接** | 单摄已核实（双摄待接） |
 
 ## 2. 传感器与执行器
 
@@ -54,7 +59,7 @@
 
 | 项 | 数量 | 预期 / 已知 | 现场核实 | 状态 |
 |---|---|---|---|---|
-| 4G 模块 + 流量卡 | 1 | `信息/硬件.docx` 写 E27V-S；v3 实际用过 EC200A USB（二选一确认） | ☐ 型号 / 供电峰值 / 天线；**当前 lsusb 无 4G 模块** | 待核实（未接入） |
+| 4G 模块 + 流量卡 | 1 | `信息/硬件.docx` 写 E27V-S；v3 实际用过 EC200A USB（二选一确认） | 已接入：移远 EC200A（2c7c:6005，cdc_ether → usb1 192.168.43.100/24 + 公网 IPv6，默认路由走 usb1）；ping 平均 24–35 ms，单次 curl 约 0.83 MB/s（截断） | 已核实（可联网） |
 | GNSS | 1 | 中科微 5N31（北斗/定位开发板），UART | ☐ 供电（2.7–3.6 V）/ 天线 / TTFF | 待核实 |
 | 电池 / 保护板 | 1 套 | 3S 锂电池组，保护板截止电压未知 | ☐ 电压 / 容量 / 放电能力 / 截止电压 | 待核实 |
 | 降压 / 稳压 / 开关 / 保护 | 1 套 | XL4015 等外置模块、船型开关、反接保护 | ☐ 输出 5 V 带载能力（4G 发射时不低于 5.0 V） | 待核实 |

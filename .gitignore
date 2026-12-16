@@ -53,6 +53,8 @@ assets/media/
 bench/results/
 evidence/raw/
 *.log
+# 证据目录里的日志要入库（大文件放 bench/results 或 evidence/raw）
+!evidence/**/*.log
 
 # 系统与编辑器
 .DS_Store
