@@ -1,0 +1,6 @@
+[12:56:41] start seconds=40 fps=5 size=640x480 enc=libx264 out=/media/cat/bootfs/sdh_m0_soak_5fps_check
+[12:56:41] cams=/dev/video20
+[12:56:41] cam1=/dev/video20
+[12:57:21] duration reached
+[12:57:21] stopping...
+[12:57:22] stopped. output=/media/cat/bootfs/sdh_m0_soak_5fps_check

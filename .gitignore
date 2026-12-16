@@ -1,0 +1,67 @@
+# 凭据与私有配置
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
+config/local/
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# 构建产物
+build/
+dist/
+managed_components/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+.gradle/
+local.properties
+*.o
+*.obj
+*.a
+*.so
+*.dll
+
+# 模型与媒体资产（用清单 + SHA-256 管理，不入库）
+assets/models/
+assets/media/
+*.onnx
+*.rknn
+*.gguf
+*.pt
+*.pth
+*.bin
+*.mp4
+*.webm
+*.wav
+*.mp3
+*.zip
+
+# 基准与验收原始结果
+bench/results/
+evidence/raw/
+*.log
+# 证据目录里的日志要入库（大文件放 bench/results 或 evidence/raw）
+!evidence/**/*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

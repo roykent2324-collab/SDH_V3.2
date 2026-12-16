@@ -1,0 +1,97 @@
+== compatible ==
+rockchip,rk3588-lubancat-5io rockchip,rk3588 
+== cpuinfo ==
+BogoMIPS	: 48.00
+Serial		: 7344b72a92a904a1
+== rknn/rkllm libs ==
+librockchip_mpp.so
+librockchip_mpp.so.0
+librockchip_mpp.so.1
+librockchip_vpu.so
+librockchip_vpu.so.0
+librockchip_vpu.so.1
+librknn_api.so
+librknnrt.so
+== tools ==
+gst-launch-1.0: /usr/bin/gst-launch-1.0
+v4l2-ctl: /usr/bin/v4l2-ctl
+ffmpeg: /usr/bin/ffmpeg
+python3: /usr/bin/python3
+pip3: /usr/bin/pip3
+git: /usr/bin/git
+cmake: /usr/bin/cmake
+gcc: /usr/bin/gcc
+g++: /usr/bin/g++
+make: /usr/bin/make
+== audio ==
+**** List of PLAYBACK Hardware Devices ****
+card 0: rockchipdp0 [rockchip-dp0], device 0: rockchip-dp0 spdif-hifi-0 [rockchip-dp0 spdif-hifi-0]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 1: rockchiphdmi1 [rockchip-hdmi1], device 0: rockchip-hdmi1 i2s-hifi-0 [rockchip-hdmi1 i2s-hifi-0]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 2: rockchiphdmi1_1 [rockchip-hdmi1], device 0: rockchip-hdmi1 i2s-hifi-0 [rockchip-hdmi1 i2s-hifi-0]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 3: rockchipes8388 [rockchip-es8388], device 0: dailink-multicodecs ES8323.7-0011-0 [dailink-multicodecs ES8323.7-0011-0]
+  Subdevices: 1/1
+--
+**** List of CAPTURE Hardware Devices ****
+card 3: rockchipes8388 [rockchip-es8388], device 0: dailink-multicodecs ES8323.7-0011-0 [dailink-multicodecs ES8323.7-0011-0]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+== tty/gpio/led ==
+ls: 无法访问 '/dev/ttyACM*': 没有那个文件或目录
+ls: 无法访问 '/dev/ttyUSB*': 没有那个文件或目录
+ls: 无法访问 '/dev/spidev*': 没有那个文件或目录
+/dev/i2c-0
+/dev/i2c-1
+/dev/i2c-10
+/dev/i2c-11
+/dev/i2c-2
+/dev/i2c-7
+/dev/i2c-9
+/dev/ttyS4
+/dev/ttyS7
+mmc0::
+sys_led
+export
+gpiochip0
+gpiochip128
+gpiochip32
+gpiochip493
+gpiochip509
+gpiochip64
+gpiochip96
+unexport
+== wlan/rfkill ==
+7: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DORMANT group default qlen 1000
+    link/ether dc:4a:9e:39:3a:81 brd ff:ff:ff:ff:ff:ff
+bash:行8: rfkill：未找到命令
+== time/ntp ==
+               Local time: 三 2026-12-16 20:01:16 CST
+           Universal time: 三 2026-12-16 12:01:16 UTC
+                 RTC time: 三 2026-12-16 12:01:16
+                Time zone: Asia/Shanghai (CST, +0800)
+System clock synchronized: no
+              NTP service: n/a
+          RTC in local TZ: no
+== partial: cam/tf/4g/esp attach check ==
+/dev/video0
+/dev/video1
+/dev/video10
+/dev/video11
+/dev/video12
+/dev/video13
+/dev/video14
+/dev/video15
+/dev/video16
+/dev/video17
+NAME          SIZE TRAN MODEL
+mmcblk0      29.3G      
+├─mmcblk0p1     8M      
+├─mmcblk0p2   128M      
+└─mmcblk0p3  29.2G      
+mmcblk0boot0    4M      
+mmcblk0boot1    4M      

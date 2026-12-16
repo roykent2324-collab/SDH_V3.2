@@ -1,0 +1,26 @@
+## date
+2026年 12月 16日 星期三 12:47:11 UTC
+## interfaces
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+dummy0           DOWN           
+can0             DOWN           
+can1             DOWN           
+eth0             UP             192.168.1.10/24 fe80::af7c:bb17:e468:8127/64 
+eth1             DOWN           
+wlan0            DOWN           
+usb0             DOWN           
+usb1             UNKNOWN        192.168.43.100/24 2408:8469:adc0:690:3527:3979:fbe7:ee51/64 fe80::a0ab:fd03:4bcd:e12f/64 
+## routes
+default via 192.168.43.1 dev usb1 proto dhcp metric 101 
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10 metric 100 
+192.168.43.0/24 dev usb1 proto kernel scope link src 192.168.43.100 metric 101 
+## usb net devices
+Bus 002 Device 008: ID 2c7c:6005 Quectel Wireless Solutions Co., Ltd. Android
+## ping via usb1 (8 x 1s)
+ping: socket: 不允许的操作
+## default-route ping (4 x 1s)
+ping: socket: 不允许的操作
+route dev: usb1
+## curl https://www.baidu.com
+http_code=200 time_total=1.289315 size_download=2443 speed_download=1895
+saved bench/results/network-20261216T124711Z/network.log

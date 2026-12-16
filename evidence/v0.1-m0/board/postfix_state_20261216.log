@@ -1,0 +1,29 @@
+2026年 12月 16日 星期三 20:02:49 CST
+ 20:02:49 up 32 min,  1 user,  load average: 0.33, 0.40, 0.28
+---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+dummy0           DOWN           
+can0             DOWN           
+can1             DOWN           
+eth0             UP             192.168.1.10/24 fe80::af7c:bb17:e468:8127/64 
+eth1             DOWN           
+wlan0            DOWN           
+usb0             DOWN           
+---
+eth0:connected:有线连接 1
+wlan0:disconnected:
+eth1:unavailable:
+usb0:unavailable:
+can0:unmanaged:
+can1:unmanaged:
+dummy0:unmanaged:
+lo:unmanaged:
+---
+ipv4.method:                            manual
+ipv4.addresses:                         192.168.1.10/24
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv6.method:                            auto
+connection.autoconnect:                 是
+---
+12月 16 19:59:17 lubancat sshd[104630]: Connection closed by fe80::d3df:1c84:3c66:f81d%eth0 port 51581

@@ -1,0 +1,145 @@
+2026年 12月 16日 星期三 20:45:07 CST
+== lsusb ==
+Bus 006 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 005 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+Bus 002 Device 003: ID 0bda:c822 Realtek Semiconductor Corp. Bluetooth Radio 
+Bus 002 Device 009: ID 4c4a:4a55 Jieli Technology USB Composite Device
+Bus 002 Device 012: ID 1a86:55d3 QinHeng Electronics USB Single Serial
+Bus 002 Device 008: ID 2c7c:6005 Quectel Wireless Solutions Co., Ltd. Android
+Bus 002 Device 005: ID 05e3:0610 Genesys Logic, Inc. Hub
+Bus 002 Device 002: ID 1a40:0101 Terminus Technology Inc. Hub
+Bus 002 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+== lsusb -t ==
+/:  Bus 06.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+/:  Bus 05.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 480M
+/:  Bus 04.Port 1: Dev 1, Class=root_hub, Driver=ohci-platform/1p, 12M
+/:  Bus 03.Port 1: Dev 1, Class=root_hub, Driver=ohci-platform/1p, 12M
+/:  Bus 02.Port 1: Dev 1, Class=root_hub, Driver=ehci-platform/1p, 480M
+    |__ Port 1: Dev 2, If 0, Class=Hub, Driver=hub/4p, 480M
+        |__ Port 1: Dev 5, If 0, Class=Hub, Driver=hub/4p, 480M
+            |__ Port 1: Dev 8, If 4, Class=Vendor Specific Class, Driver=option, 480M
+            |__ Port 1: Dev 8, If 2, Class=Vendor Specific Class, Driver=option, 480M
+            |__ Port 1: Dev 8, If 0, Class=Communications, Driver=cdc_ether, 480M
+            |__ Port 1: Dev 8, If 3, Class=Vendor Specific Class, Driver=option, 480M
+            |__ Port 1: Dev 8, If 1, Class=CDC Data, Driver=cdc_ether, 480M
+            |__ Port 4: Dev 9, If 2, Class=Audio, Driver=snd-usb-audio, 480M
+            |__ Port 4: Dev 9, If 0, Class=Video, Driver=uvcvideo, 480M
+            |__ Port 4: Dev 9, If 3, Class=Audio, Driver=snd-usb-audio, 480M
+            |__ Port 4: Dev 9, If 1, Class=Video, Driver=uvcvideo, 480M
+            |__ Port 3: Dev 12, If 1, Class=CDC Data, Driver=cdc_acm, 12M
+            |__ Port 3: Dev 12, If 0, Class=Communications, Driver=cdc_acm, 12M
+        |__ Port 3: Dev 3, If 0, Class=Wireless, Driver=btusb, 12M
+        |__ Port 3: Dev 3, If 1, Class=Wireless, Driver=btusb, 12M
+/:  Bus 01.Port 1: Dev 1, Class=root_hub, Driver=ehci-platform/1p, 480M
+== lsblk ==
+NAME          SIZE TYPE TRAN MODEL LABEL  FSTYPE MOUNTPOINT
+mmcblk0      29.3G disk                          
+├─mmcblk0p1     8M part                          
+├─mmcblk0p2   128M part            boot   ext2   /boot
+└─mmcblk0p3  29.2G part                   ext4   /
+mmcblk0boot0    4M disk                          
+mmcblk0boot1    4M disk                          
+mmcblk1      29.7G disk                          
+├─mmcblk1p1   512M part            bootfs vfat   /media/cat/bootfs
+└─mmcblk1p2  29.2G part            rootfs ext4   
+== v4l2 list-devices ==
+Failed to open /dev/video0: No such device
+rkisp-statistics (platform: rkisp):
+	/dev/video18
+	/dev/video19
+
+rkcif-mipi-lvds (platform:rkcif):
+	/dev/media0
+
+rkisp_mainpath (platform:rkisp0-vir0):
+	/dev/video11
+	/dev/video12
+	/dev/video13
+	/dev/video14
+	/dev/video15
+	/dev/video16
+	/dev/video17
+	/dev/media1
+
+USB Composite Device: DV20 USB  (usb-fc880000.usb-1.1.4):
+	/dev/video20
+	/dev/video21
+	/dev/media2
+
+== serial by-id ==
+总用量 0
+lrwxrwxrwx 1 root root 13 12月 16 20:30 usb-1a86_USB_Single_Serial_5C85000805-if00 -> ../../ttyACM0
+lrwxrwxrwx 1 root root 13 12月 16 20:27 usb-Android_Android_0000-if02-port0 -> ../../ttyUSB0
+lrwxrwxrwx 1 root root 13 12月 16 20:27 usb-Android_Android_0000-if03-port0 -> ../../ttyUSB1
+lrwxrwxrwx 1 root root 13 12月 16 20:27 usb-Android_Android_0000-if04-port0 -> ../../ttyUSB2
+crw-rw---- 1 root dialout 166, 0 12月 16 20:30 /dev/ttyACM0
+crw-rw---- 1 root dialout 188, 0 12月 16 20:27 /dev/ttyUSB0
+crw-rw---- 1 root dialout 188, 1 12月 16 20:27 /dev/ttyUSB1
+crw-rw---- 1 root dialout 188, 2 12月 16 20:27 /dev/ttyUSB2
+== ip ==
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+dummy0           DOWN           
+can0             DOWN           
+can1             DOWN           
+eth0             UP             192.168.1.10/24 fe80::af7c:bb17:e468:8127/64 
+eth1             DOWN           
+wlan0            DOWN           
+usb0             DOWN           
+usb1             UNKNOWN        192.168.43.100/24 2408:8469:adc0:690:3527:3979:fbe7:ee51/64 fe80::a0ab:fd03:4bcd:e12f/64 
+
+default via 192.168.43.1 dev usb1 proto dhcp metric 101 
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10 metric 100 
+192.168.43.0/24 dev usb1 proto kernel scope link src 192.168.43.100 metric 101 
+
+::1 dev lo proto kernel metric 256 pref medium
+2408:8469:adc0:690::/64 dev usb1 proto ra metric 101 pref medium
+fe80::/64 dev eth0 proto kernel metric 100 pref medium
+fe80::/64 dev usb1 proto kernel metric 101 pref medium
+multicast ff00::/8 dev eth0 proto kernel metric 256 pref medium
+== nmcli active ==
+有线连接 4:5f02a046-d36f-31ed-b48d-4a2793abeeea:usb1
+有线连接 1:0d88b533-ba65-385f-a0ad-09f39964b609:eth0
+== dmesg tail ==
+[ 3583.628404] usb 2-1.1.3: New USB device strings: Mfr=0, Product=2, SerialNumber=3
+[ 3583.628418] usb 2-1.1.3: Product: USB Single Serial
+[ 3583.628430] usb 2-1.1.3: SerialNumber: 5C85000805
+[ 3583.629662] cdc_acm 2-1.1.3:1.0: ttyACM0: USB ACM device
+[ 4416.232624] mmc1: card never left busy state
+[ 4416.232722] mmc1: error -110 whilst initialising SD card
+[ 4416.246385] mmc_host mmc1: Bus speed (slot 0) = 300000Hz (slot req 300000Hz, actual 300000HZ div = 0)
+[ 4416.312874] vccio_sd_s0: ramp_delay not set
+[ 4416.341488] mmc_host mmc1: Bus speed (slot 0) = 198000000Hz (slot req 200000000Hz, actual 198000000HZ div = 0)
+[ 4416.554114] dwmmc_rockchip fe2c0000.mmc: Successfully tuned phase to 360
+[ 4416.554183] mmc1: new ultra high speed SDR104 SDHC card at address aaaa
+[ 4416.557283] mmcblk1: mmc1:aaaa SD32G 29.7 GiB 
+[ 4416.560829]  mmcblk1: p1 p2
+[ 4416.741481] EXT4-fs (mmcblk1p2): couldn't mount RDWR because of unsupported optional features (10000)
+[ 4416.744301] FAT-fs (mmcblk1p1): utf8 is not a recommended IO charset for FAT filesystems, filesystem will be case sensitive!
+[ 4416.748974] FAT-fs (mmcblk1p1): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+[ 4485.422257] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[0] get remote terminal sensor failed!
+[ 4485.422298] stream_cif_mipi_id0: update sensor info failed -19
+[ 4485.422326] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[1] get remote terminal sensor failed!
+[ 4485.422332] stream_cif_mipi_id1: update sensor info failed -19
+[ 4485.422355] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[2] get remote terminal sensor failed!
+[ 4485.422362] stream_cif_mipi_id2: update sensor info failed -19
+[ 4485.422383] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[3] get remote terminal sensor failed!
+[ 4485.422389] stream_cif_mipi_id3: update sensor info failed -19
+[ 4485.422410] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[0] get remote terminal sensor failed!
+[ 4485.422417] rkcif_scale_ch0: update sensor info failed -19
+[ 4485.422438] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[1] get remote terminal sensor failed!
+[ 4485.422444] rkcif_scale_ch1: update sensor info failed -19
+[ 4485.422465] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[2] get remote terminal sensor failed!
+[ 4485.422471] rkcif_scale_ch2: update sensor info failed -19
+[ 4485.422492] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[3] get remote terminal sensor failed!
+[ 4485.422498] rkcif_scale_ch3: update sensor info failed -19
+[ 4485.422520] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[0] get remote terminal sensor failed!
+[ 4485.422526] rkcif_tools_id0: update sensor info failed -19
+[ 4485.422546] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[1] get remote terminal sensor failed!
+[ 4485.422552] rkcif_tools_id1: update sensor info failed -19
+[ 4485.422573] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[2] get remote terminal sensor failed!
+[ 4485.422579] rkcif_tools_id2: update sensor info failed -19
+[ 4485.497569] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[0] get remote terminal sensor failed!
+[ 4485.497654] stream_cif_mipi_id0: update sensor info failed -19

@@ -1,0 +1,15 @@
+target=/media/cat/bootfs source=/dev/mmcblk1p1 root_source=/dev/mmcblk0p3
+文件系统        容量  已用  可用 已用% 挂载点
+/dev/mmcblk1p1  505M   76M  430M   15% /media/cat/bootfs
+--- write 256 MiB -> /media/cat/bootfs/sdh_tf_test_290961.bin
+记录了256+0 的读入
+记录了256+0 的写出
+268435456字节（268 MB，256 MiB）已复制，10.9713 s，24.5 MB/s
+--- read back 256 MiB (may be page-cache; see note in bench/README.md)
+记录了256+0 的读入
+记录了256+0 的写出
+268435456字节（268 MB，256 MiB）已复制，0.0768425 s，3.5 GB/s
+--- df after write:
+文件系统        容量  已用  可用 已用% 挂载点
+/dev/mmcblk1p1  505M  332M  174M   66% /media/cat/bootfs
+OK: completed 256 MiB write/read test on /media/cat/bootfs (test file removed on exit).

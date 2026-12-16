@@ -1,0 +1,379 @@
+Saved: /tmp/sdh_probe_v01/board_probe.log (copy to evidence/v0.1-m0/board/ when used as M0 evidence)
+SDH V3.2 board probe (read-only) — 2024-08-25T19:30:45Z
+
+===== hostname / date / uptime =====
+$ hostname; date -u; uptime
+lubancat
+2024年 08月 25日 星期日 19:30:45 UTC
+ 03:30:45 up 25 min,  1 user,  load average: 0.17, 0.19, 0.18
+
+===== device-tree model =====
+$ for f in /proc/device-tree/model /sys/firmware/devicetree/base/model; do [ -r "$f" ] && { tr -d "\0" < "$f"; echo; }; done
+Embedfire LubanCat-5IO
+Embedfire LubanCat-5IO
+
+===== os-release =====
+$ cat /etc/os-release 2>/dev/null
+PRETTY_NAME="Debian GNU/Linux 11 (bullseye)"
+NAME="Debian GNU/Linux"
+VERSION_ID="11"
+VERSION="11 (bullseye)"
+VERSION_CODENAME=bullseye
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+BUILD_INFO="root@dev120.embedfire.local Tue Dec 10 15:20:52 CST 2024"
+
+===== uname =====
+$ uname -a
+Linux lubancat 5.10.160 #10 SMP Tue Dec 10 10:59:24 CST 2024 aarch64 GNU/Linux
+
+===== cpu =====
+$ nproc; lscpu 2>/dev/null | head -30
+8
+Architecture:                    aarch64
+CPU op-mode(s):                  32-bit, 64-bit
+Byte Order:                      Little Endian
+CPU(s):                          8
+On-line CPU(s) list:             0-7
+Thread(s) per core:              1
+Core(s) per socket:              2
+Socket(s):                       3
+Vendor ID:                       ARM
+Model:                           0
+Model name:                      Cortex-A55
+Stepping:                        r2p0
+CPU max MHz:                     2352.0000
+CPU min MHz:                     408.0000
+BogoMIPS:                        48.00
+L1d cache:                       256 KiB
+L1i cache:                       256 KiB
+L2 cache:                        1 MiB
+L3 cache:                        3 MiB
+Vulnerability Itlb multihit:     Not affected
+Vulnerability L1tf:              Not affected
+Vulnerability Mds:               Not affected
+Vulnerability Meltdown:          Not affected
+Vulnerability Mmio stale data:   Not affected
+Vulnerability Retbleed:          Not affected
+Vulnerability Spec store bypass: Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:        Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:        Vulnerable: Unprivileged eBPF enabled
+Vulnerability Srbds:             Not affected
+Vulnerability Tsx async abort:   Not affected
+
+===== memory =====
+$ free -h; grep -E "^(MemTotal|MemAvailable|SwapTotal)" /proc/meminfo 2>/dev/null
+               total        used        free      shared  buff/cache   available
+内存：      3.8Gi       507Mi       2.9Gi       6.0Mi       458Mi       3.3Gi
+交换：         0B          0B          0B
+MemTotal:        3995736 kB
+MemAvailable:    3428616 kB
+SwapTotal:             0 kB
+
+===== disk =====
+$ df -h; echo; lsblk -o NAME,SIZE,TYPE,TRAN,MODEL,LABEL,MOUNTPOINT 2>/dev/null || lsblk 2>/dev/null
+文件系统        容量  已用  可用 已用% 挂载点
+udev            1.8G  8.0K  1.8G    1% /dev
+tmpfs           391M  2.2M  389M    1% /run
+/dev/mmcblk0p3   29G  4.0G   24G   15% /
+tmpfs           2.0G     0  2.0G    0% /dev/shm
+tmpfs           5.0M  4.0K  5.0M    1% /run/lock
+tmpfs           2.0G   12K  2.0G    1% /tmp
+/dev/mmcblk0p2  124M   70M   48M   60% /boot
+tmpfs           391M   60K  391M    1% /run/user/1000
+
+NAME          SIZE TYPE TRAN MODEL LABEL MOUNTPOINT
+mmcblk0      29.3G disk                  
+├─mmcblk0p1     8M part                  
+├─mmcblk0p2   128M part            boot  /boot
+└─mmcblk0p3  29.2G part                  /
+mmcblk0boot0    4M disk                  
+mmcblk0boot1    4M disk                  
+
+===== root mount =====
+$ findmnt -no SOURCE,FSTYPE,OPTIONS / 2>/dev/null
+/dev/mmcblk0p3 ext4   rw,relatime
+
+===== usb =====
+$ lsusb 2>/dev/null; echo; lsusb -t 2>/dev/null
+Bus 006 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 005 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+Bus 002 Device 003: ID 0bda:c822 Realtek Semiconductor Corp. Bluetooth Radio 
+Bus 002 Device 002: ID 1a40:0101 Terminus Technology Inc. Hub
+Bus 002 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+
+/:  Bus 06.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+/:  Bus 05.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 480M
+/:  Bus 04.Port 1: Dev 1, Class=root_hub, Driver=ohci-platform/1p, 12M
+/:  Bus 03.Port 1: Dev 1, Class=root_hub, Driver=ohci-platform/1p, 12M
+/:  Bus 02.Port 1: Dev 1, Class=root_hub, Driver=ehci-platform/1p, 480M
+    |__ Port 1: Dev 2, If 0, Class=Hub, Driver=hub/4p, 480M
+        |__ Port 3: Dev 3, If 0, Class=Wireless, Driver=btusb, 12M
+        |__ Port 3: Dev 3, If 1, Class=Wireless, Driver=btusb, 12M
+/:  Bus 01.Port 1: Dev 1, Class=root_hub, Driver=ehci-platform/1p, 480M
+
+===== video devices =====
+$ ls -l /dev/video* 2>/dev/null; echo; ls -l /dev/v4l/by-path/ 2>/dev/null; echo; ls -l /dev/v4l/by-id/ 2>/dev/null
+crw-rw----+ 1 root video 81,  0  8月 26 03:05 /dev/video0
+crw-rw----+ 1 root video 81,  1  8月 26 03:05 /dev/video1
+crw-rw----+ 1 root video 81, 10  8月 26 03:05 /dev/video10
+crw-rw----+ 1 root video 81, 11  8月 26 03:05 /dev/video11
+crw-rw----+ 1 root video 81, 12  8月 26 03:05 /dev/video12
+crw-rw----+ 1 root video 81, 13  8月 26 03:05 /dev/video13
+crw-rw----+ 1 root video 81, 14  8月 26 03:05 /dev/video14
+crw-rw----+ 1 root video 81, 15  8月 26 03:05 /dev/video15
+crw-rw----+ 1 root video 81, 16  8月 26 03:05 /dev/video16
+crw-rw----+ 1 root video 81, 17  8月 26 03:05 /dev/video17
+crw-rw----+ 1 root video 81, 18  8月 26 03:05 /dev/video18
+crw-rw----+ 1 root video 81, 19  8月 26 03:05 /dev/video19
+crw-rw----+ 1 root video 81,  2  8月 26 03:05 /dev/video2
+crw-rw----+ 1 root video 81,  3  8月 26 03:05 /dev/video3
+crw-rw----+ 1 root video 81,  4  8月 26 03:05 /dev/video4
+crw-rw----+ 1 root video 81,  5  8月 26 03:05 /dev/video5
+crw-rw----+ 1 root video 81,  6  8月 26 03:05 /dev/video6
+crw-rw----+ 1 root video 81,  7  8月 26 03:05 /dev/video7
+crw-rw----+ 1 root video 81,  8  8月 26 03:05 /dev/video8
+crw-rw----+ 1 root video 81,  9  8月 26 03:05 /dev/video9
+lrwxrwxrwx  1 root root       7  8月 26 03:05 /dev/video-camera0 -> video11
+-rw-rw----  1 root video      4  8月 26 03:05 /dev/video-dec0
+-rw-rw----  1 root video      4  8月 26 03:05 /dev/video-enc0
+
+总用量 0
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index0 -> ../../video0
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index1 -> ../../video1
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkcif-mipi-lvds-video-index10 -> ../../video10
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index2 -> ../../video2
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index3 -> ../../video3
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index4 -> ../../video4
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index5 -> ../../video5
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index6 -> ../../video6
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index7 -> ../../video7
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index8 -> ../../video8
+lrwxrwxrwx 1 root root 12  8月 26 03:05 platform-rkcif-mipi-lvds-video-index9 -> ../../video9
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index0 -> ../../video11
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index1 -> ../../video12
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index2 -> ../../video13
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index3 -> ../../video14
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index4 -> ../../video15
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index5 -> ../../video16
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index6 -> ../../video17
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index7 -> ../../video18
+lrwxrwxrwx 1 root root 13  8月 26 03:05 platform-rkisp0-vir0-video-index8 -> ../../video19
+
+[exit 2]
+
+===== thermal =====
+$ for z in /sys/class/thermal/thermal_zone*; do [ -d "$z" ] && printf "%s %s %s\n" "$(basename "$z")" "$(cat "$z/type" 2>/dev/null)" "$(cat "$z/temp" 2>/dev/null)"; done
+thermal_zone0 soc-thermal 25923
+thermal_zone1 bigcore0-thermal 25000
+thermal_zone2 bigcore1-thermal 25000
+thermal_zone3 littlecore-thermal 25000
+thermal_zone4 center-thermal 25000
+thermal_zone5 gpu-thermal 25000
+thermal_zone6 npu-thermal 25000
+
+===== cpufreq =====
+$ for p in /sys/devices/system/cpu/cpufreq/policy*; do [ -d "$p" ] && echo "$(basename "$p"): governor=$(cat "$p/scaling_governor" 2>/dev/null) cur=$(cat "$p/scaling_cur_freq" 2>/dev/null) avail=$(head -c 160 "$p/scaling_available_frequencies" 2>/dev/null)"; done
+policy0: governor=ondemand cur=1008000 avail=408000 600000 816000 1008000 1200000 1416000 1608000 1800000 
+policy4: governor=ondemand cur=408000 avail=408000 600000 816000 1008000 1200000 1416000 1608000 1800000 2016000 2208000 2304000 
+policy6: governor=ondemand cur=408000 avail=408000 600000 816000 1008000 1200000 1416000 1608000 1800000 2016000 2208000 2352000 
+
+===== network =====
+$ ip -br a 2>/dev/null; echo; ip route 2>/dev/null; echo; grep -v "^#" /etc/resolv.conf 2>/dev/null | head
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+dummy0           DOWN           
+can0             DOWN           
+can1             DOWN           
+eth0             UP             fe80::af7c:bb17:e468:8127/64 
+eth1             DOWN           
+wlan0            DOWN           
+usb0             DOWN           
+
+
+
+===== npu / dri =====
+$ ls -l /dev/rknpu* /dev/dri 2>/dev/null; cat /sys/kernel/debug/rknpu/version 2>/dev/null || echo "(rknpu version unavailable without root or absent)"
+/dev/dri:
+总用量 0
+drwxr-xr-x  2 root root        120  8月 26 03:05 by-path
+crw-rw----+ 1 root video  226,   0  8月 26 03:05 card0
+crw-rw----+ 1 root video  226,   1  8月 26 03:05 card1
+crw-rw----+ 1 root render 226, 128  8月 26 03:05 renderD128
+crw-rw----+ 1 root render 226, 129  8月 26 03:05 renderD129
+(rknpu version unavailable without root or absent)
+
+===== media stack =====
+$ ffmpeg -hide_banner -version 2>/dev/null | head -2; ffmpeg -hide_banner -encoders 2>/dev/null | grep -Ei "h264|hevc|rkmpp|mpp" | head; ffmpeg -hide_banner -hwaccels 2>/dev/null; command -v gst-inspect-1.0 v4l2-ctl 2>/dev/null
+ffmpeg version 4.3.8-0+deb11u1 Copyright (c) 2000-2024 the FFmpeg developers
+built with gcc 10 (Debian 10.2.1-6)
+ V..... libx264              libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (codec h264)
+ V..... libx264rgb           libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 RGB (codec h264)
+ V..... h264_omx             OpenMAX IL H.264 video encoder (codec h264)
+ V..... h264_v4l2m2m         V4L2 mem2mem H.264 encoder wrapper (codec h264)
+ V..... h264_vaapi           H.264/AVC (VAAPI) (codec h264)
+ V..... libx265              libx265 H.265 / HEVC (codec hevc)
+ V..... hevc_v4l2m2m         V4L2 mem2mem HEVC encoder wrapper (codec hevc)
+ V..... hevc_vaapi           H.265/HEVC (VAAPI) (codec hevc)
+Hardware acceleration methods:
+vdpau
+vaapi
+drm
+opencl
+
+/usr/bin/gst-inspect-1.0
+/usr/bin/v4l2-ctl
+
+===== tools =====
+$ python3 --version 2>&1; dpkg -l 2>/dev/null | grep -Ei "rknpu|rknn|ffmpeg|gstreamer|v4l" | head -20
+Python 3.9.2
+ii  ffmpeg                                      7:4.3.8-0+deb11u1                  arm64        Tools for transcoding, streaming and playing of multimedia files
+ii  gir1.2-gst-plugins-bad-1.0:arm64            1.18.5-1                           arm64        GObject introspection data for the GStreamer libraries from the "bad" set
+ii  gir1.2-gst-plugins-base-1.0:arm64           1.18.5-1                           arm64        GObject introspection data for the GStreamer Plugins Base library
+ii  gir1.2-gstreamer-1.0:arm64                  1.18.5-1                           arm64        GObject introspection data for the GStreamer library
+ii  gnome-video-effects                         0.5.0-1                            all          Collection of GStreamer effects
+ii  gstreamer1.0-alsa:arm64                     1.18.5-1                           arm64        GStreamer plugin for ALSA
+ii  gstreamer1.0-alsa-dbgsym:arm64              1.18.5-1                           arm64        debug symbols for gstreamer1.0-alsa
+ii  gstreamer1.0-clutter-3.0:arm64              3.0.27-2                           arm64        Clutter PLugin for GStreamer 1.0
+ii  gstreamer1.0-gl:arm64                       1.18.5-1                           arm64        GStreamer plugins for GL
+ii  gstreamer1.0-gl-dbgsym:arm64                1.18.5-1                           arm64        debug symbols for gstreamer1.0-gl
+ii  gstreamer1.0-gtk3:arm64                     1.18.5-1                           arm64        GStreamer plugin for GTK+3
+ii  gstreamer1.0-gtk3-dbgsym:arm64              1.18.5-1                           arm64        debug symbols for gstreamer1.0-gtk3
+ii  gstreamer1.0-libav:arm64                    1.18.5-1                           arm64        ffmpeg plugin for GStreamer
+ii  gstreamer1.0-libav-dbgsym:arm64             1.18.5-1                           arm64        debug symbols for gstreamer1.0-libav
+ii  gstreamer1.0-opencv:arm64                   1.18.5-1                           arm64        GStreamer OpenCV plugins
+ii  gstreamer1.0-opencv-dbgsym:arm64            1.18.5-1                           arm64        debug symbols for gstreamer1.0-opencv
+ii  gstreamer1.0-packagekit                     1.2.2-2                            arm64        GStreamer plugin to install codecs using PackageKit
+ii  gstreamer1.0-pipewire:arm64                 0.3.19-4                           arm64        GStreamer 1.0 plugin for the PipeWire multimedia server
+ii  gstreamer1.0-plugins-bad:arm64              1.18.5-1                           arm64        GStreamer plugins from the "bad" set
+ii  gstreamer1.0-plugins-bad-apps               1.18.5-1                           arm64        GStreamer helper programs from the "bad" set
+
+===== dmesg tail =====
+$ dmesg 2>/dev/null | tail -60 || echo "(dmesg needs root)"
+[    6.382037] rkcif_scale_ch0: update sensor info failed -19
+[    6.382213] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[2] get remote terminal sensor failed!
+[    6.382220] rkcif_tools_id2: update sensor info failed -19
+[    6.382756] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[3] get remote terminal sensor failed!
+[    6.382763] stream_cif_mipi_id3: update sensor info failed -19
+[    6.383296] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[1] get remote terminal sensor failed!
+[    6.383302] rkcif_tools_id1: update sensor info failed -19
+[    6.387880] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[1] get remote terminal sensor failed!
+[    6.387896] stream_cif_mipi_id1: update sensor info failed -19
+[    6.389577] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[3] get remote terminal sensor failed!
+[    6.389593] rkcif_scale_ch3: update sensor info failed -19
+[    6.395367] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[2] get remote terminal sensor failed!
+[    6.395370] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[2] get remote terminal sensor failed!
+[    6.395374] stream_cif_mipi_id2: update sensor info failed -19
+[    6.395385] rkcif_scale_ch2: update sensor info failed -19
+[    6.395553] rkcif-mipi-lvds: rkcif_update_sensor_info: stream[0] get remote terminal sensor failed!
+[    6.395559] rkcif_tools_id0: update sensor info failed -19
+[    6.534082] rk-pcie fe150000.pcie: PCIe Link Fail
+[    6.534117] rk-pcie fe150000.pcie: failed to initialize host
+[    6.564073] rk-pcie fe170000.pcie: PCIe Link Fail
+[    6.564092] rk-pcie fe170000.pcie: failed to initialize host
+[    6.580648] rk-pcie fe160000.pcie: PCIe Link Fail
+[    6.580674] rk-pcie fe160000.pcie: failed to initialize host
+[    6.586126] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up pcie-supply from device tree
+[    6.586158] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up pcie-supply property in node /power-management@fd8d8000/power-controller failed
+[    6.648493] EXT4-fs (mmcblk0p2): mounting ext2 file system using the ext4 subsystem
+[    6.650980] EXT4-fs (mmcblk0p2): mounted filesystem without journal. Opts: (null)
+[    6.651038] ext2 filesystem being mounted at /boot supports timestamps until 2038 (0x7fffffff)
+[    6.884059] Bluetooth: hci0: RTL: fw version 0x0cc6d2e3
+[    7.174552] using random self ethernet address
+[    7.174599] using random host ethernet address
+[    7.180685] rk_gmac-dwmac fe1c0000.ethernet eth0: PHY [stmmac-1:01] driver [RTL8211F Gigabit Ethernet] (irq=POLL)
+[    7.536372] systemd-journald[366]: File /var/log/journal/2cfbfb5b032a71bf357954b86757e774/user-1000.journal corrupted or uncleanly shut down, renaming and replacing.
+[    8.711614] dwmac4: Master AXI performs any burst length
+[    8.711699] rk_gmac-dwmac fe1c0000.ethernet eth0: No Safety Features support found
+[    8.711738] rk_gmac-dwmac fe1c0000.ethernet eth0: IEEE 1588-2008 Advanced Timestamp supported
+[    8.712375] rk_gmac-dwmac fe1c0000.ethernet eth0: registered PTP clock
+[    8.720250] rk_gmac-dwmac fe1c0000.ethernet eth0: configuring for phy/rgmii-rxid link mode
+[    8.748448] 8021q: adding VLAN 0 to HW filter on device eth0
+[    8.750036] usb0: HOST MAC 82:37:53:5c:89:7f
+[    8.750062] usb0: MAC 92:0a:5c:d3:35:68
+[    8.807375] rk_gmac-dwmac fe1b0000.ethernet eth1: PHY [stmmac-0:00] driver [RTL8211F Gigabit Ethernet] (irq=POLL)
+[    8.883188] android_work: did not send uevent (0 0 0000000000000000)
+[    8.911822] android_work: did not send uevent (0 0 0000000000000000)
+[    8.961866] ttyFIQ ttyFIQ0: tty_port_close_start: tty->count = 1 port count = 2
+[    9.137242] debugfs: File 'force_bredr_smp' in directory 'hci0' already present!
+[   10.329392] android_work: did not send uevent (0 0 0000000000000000)
+[   10.341337] dwmac4: Master AXI performs any burst length
+[   10.341374] rk_gmac-dwmac fe1b0000.ethernet eth1: No Safety Features support found
+[   10.341395] rk_gmac-dwmac fe1b0000.ethernet eth1: IEEE 1588-2008 Advanced Timestamp supported
+[   10.341697] rk_gmac-dwmac fe1b0000.ethernet eth1: registered PTP clock
+[   10.344266] rk_gmac-dwmac fe1b0000.ethernet eth1: configuring for phy/rgmii-rxid link mode
+[   10.371172] 8021q: adding VLAN 0 to HW filter on device eth1
+[   11.321624] rtw_8822ce 0003:31:00.0: start vif dc:4a:9e:39:3a:81 on port 0
+[   11.922882] mali fb000000.gpu: Loading Mali firmware 0x1010000
+[   11.925823] mali fb000000.gpu: Mali firmware git_sha: ee476db42870778306fa8d559a605a73f13e455c 
+[   35.564688] combophy_avdd0v85: disabling
+[   35.564779] combophy_avdd1v8: disabling
+[   68.554342] rk_gmac-dwmac fe1c0000.ethernet eth0: Link is Up - 1Gbps/Full - flow control rx/tx
+[   68.554413] IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready
+
+===== journal boot tail =====
+$ journalctl -b --no-pager 2>/dev/null | tail -60 || echo "(journalctl needs permission)"
+8月 26 03:25:18 lubancat NetworkManager[721]: <warn>  [1724613918.3619] device (eth0): Activation: failed for connection '有线连接 1'
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.3680] device (eth0): state change: failed -> disconnected (reason 'none', sys-iface-state: 'managed')
+8月 26 03:25:18 lubancat avahi-daemon[712]: Withdrawing address record for fe80::af7c:bb17:e468:8127 on eth0.
+8月 26 03:25:18 lubancat avahi-daemon[712]: Leaving mDNS multicast group on interface eth0.IPv6 with address fe80::af7c:bb17:e468:8127.
+8月 26 03:25:18 lubancat avahi-daemon[712]: Interface eth0.IPv6 no longer relevant for mDNS.
+8月 26 03:25:18 lubancat charon[1103]: 08[KNL] fe80::af7c:bb17:e468:8127 disappeared from eth0
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.4079] dhcp4 (eth0): canceled DHCP transaction
+8月 26 03:25:18 lubancat NetworkManager[721]: <info>  [1724613918.4080] dhcp4 (eth0): state changed timeout -> terminated
+8月 26 03:25:19 lubancat ntpd[1008]: Deleting interface #8 eth0, fe80::af7c:bb17:e468:8127%5#123, interface stats: received=0, sent=0, dropped=0, active_time=178 secs
+8月 26 03:25:26 lubancat gsd-power[2805]: Error calling suspend action: GDBus.Error:org.freedesktop.login1.SleepVerbNotSupported: Sleep verb "suspend" not supported
+8月 26 03:25:58 lubancat ntpd[1008]: error resolving pool 3.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:25:59 lubancat ntpd[1008]: error resolving pool 0.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:26:04 lubancat ntpd[1008]: error resolving pool 2.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:26:04 lubancat ntpd[1008]: error resolving pool 1.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:27:02 lubancat ntpd[1008]: error resolving pool 3.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:27:06 lubancat ntpd[1008]: error resolving pool 0.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:27:08 lubancat ntpd[1008]: error resolving pool 1.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:27:11 lubancat ntpd[1008]: error resolving pool 2.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:28:07 lubancat ntpd[1008]: error resolving pool 3.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:28:10 lubancat ntpd[1008]: error resolving pool 0.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:28:12 lubancat ntpd[1008]: error resolving pool 1.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:28:18 lubancat ntpd[1008]: error resolving pool 2.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:29:12 lubancat ntpd[1008]: error resolving pool 3.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:29:15 lubancat ntpd[1008]: error resolving pool 0.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:29:16 lubancat ntpd[1008]: error resolving pool 1.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:29:25 lubancat ntpd[1008]: error resolving pool 2.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3453] policy: auto-activating connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3499] device (eth0): Activation: starting connection '有线连接 1' (0d88b533-ba65-385f-a0ad-09f39964b609)
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3504] device (eth0): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3537] manager: NetworkManager state is now CONNECTING
+8月 26 03:30:18 lubancat avahi-daemon[712]: Joining mDNS multicast group on interface eth0.IPv6 with address fe80::af7c:bb17:e468:8127.
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3561] device (eth0): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:30:18 lubancat charon[1103]: 07[KNL] fe80::af7c:bb17:e468:8127 appeared on eth0
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3595] device (eth0): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+8月 26 03:30:18 lubancat avahi-daemon[712]: New relevant interface eth0.IPv6 for mDNS.
+8月 26 03:30:18 lubancat NetworkManager[721]: <info>  [1724614218.3604] dhcp4 (eth0): activation: beginning transaction (timeout in 45 seconds)
+8月 26 03:30:18 lubancat avahi-daemon[712]: Registering new address record for fe80::af7c:bb17:e468:8127 on eth0.*.
+8月 26 03:30:18 lubancat ntpd[1008]: error resolving pool 3.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:30:19 lubancat ntpd[1008]: bind(23) AF_INET6 fe80::af7c:bb17:e468:8127%5#123 flags 0x11 failed: Cannot assign requested address
+8月 26 03:30:19 lubancat ntpd[1008]: unable to create socket on eth0 (9) for fe80::af7c:bb17:e468:8127%5#123
+8月 26 03:30:19 lubancat ntpd[1008]: failed to init interface for address fe80::af7c:bb17:e468:8127%5
+8月 26 03:30:19 lubancat charon[1103]: 10[KNL] flags changed for fe80::af7c:bb17:e468:8127 on eth0
+8月 26 03:30:20 lubancat ntpd[1008]: error resolving pool 1.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:30:21 lubancat ntpd[1008]: Listen normally on 10 eth0 [fe80::af7c:bb17:e468:8127%5]:123
+8月 26 03:30:21 lubancat ntpd[1008]: new interface(s) found: waking up resolver
+8月 26 03:30:22 lubancat ntpd[1008]: error resolving pool 0.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:30:28 lubancat sshd[90356]: pam_unix(sshd:account): account cat has password changed in future
+8月 26 03:30:28 lubancat sshd[90356]: Accepted password for cat from fe80::d3df:1c84:3c66:f81d%eth0 port 62185 ssh2
+8月 26 03:30:28 lubancat sshd[90356]: pam_unix(sshd:session): session opened for user cat(uid=1000) by (uid=0)
+8月 26 03:30:28 lubancat systemd-logind[738]: New session c3 of user cat.
+8月 26 03:30:29 lubancat sshd[90356]: pam_unix(sshd:session): session closed for user cat
+8月 26 03:30:29 lubancat systemd-logind[738]: Session c3 logged out. Waiting for processes to exit.
+8月 26 03:30:29 lubancat systemd-logind[738]: Removed session c3.
+8月 26 03:30:31 lubancat sshd[90623]: error: kex_exchange_identification: Connection closed by remote host
+8月 26 03:30:31 lubancat sshd[90623]: Connection closed by fe80::d3df:1c84:3c66:f81d%eth0 port 62189
+8月 26 03:30:31 lubancat ntpd[1008]: error resolving pool 2.debian.pool.ntp.org: Temporary failure in name resolution (-3)
+8月 26 03:30:45 lubancat sshd[91429]: pam_unix(sshd:account): account cat has password changed in future
+8月 26 03:30:45 lubancat sshd[91429]: Accepted password for cat from fe80::d3df:1c84:3c66:f81d%eth0 port 62413 ssh2
+8月 26 03:30:45 lubancat sshd[91429]: pam_unix(sshd:session): session opened for user cat(uid=1000) by (uid=0)
+8月 26 03:30:45 lubancat systemd-logind[738]: New session c4 of user cat.
