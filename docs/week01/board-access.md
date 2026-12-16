@@ -40,7 +40,9 @@ sudo nmcli connection modify 0d88b533-ba65-385f-a0ad-09f39964b609 \
 sudo nmcli connection up 0d88b533-ba65-385f-a0ad-09f39964b609
 ```
 
-结果：eth0 `connected`（`有线连接 1`），IPv4 `192.168.1.10/24` 与 IPv6 link-local 同时在线；19:59:23 之后 3 分钟以上无掉线，IPv4 TCP 22 连续 50 秒 0 失败。19:58:23 的短暂掉线是 `nmcli connection up` 重建连接本身造成的（预期内）；19:59:19 还有 1 次 3.4 秒抖动（发生在 19:59:16 `date -s` 校时之后，journal 无 eth0 事件），之后未再复现。
+结果：eth0 `connected`（`有线连接 1`），IPv4 `192.168.1.10/24` 与 IPv6 link-local 同时在线；19:59:23 之后 3 分钟以上无掉线，IPv4 TCP 22 连续 50 秒 0 失败；20:11–20:12 单进程 ping IPv4 30 次 + IPv6 30 次均 0% 丢失（20:12 复测各 10 次仍 0%）。19:58:23 的短暂掉线是 `nmcli connection up` 重建连接本身造成的（预期内）。
+
+> 说明：PC 侧 Python 监控每秒 spawn 一次 `ping.exe` 时，19:59:19 / 20:05:49 / 20:06:27 等时刻偶发 3–7 秒“ping 超时”，但同期 TCP 22 可达、板子 journal 无 eth0 / NetworkManager 事件；并发 ping 采样时 Windows 侧大量超时而 TCP 始终正常。按 PC 侧高频 ICMP 测量伪影处理（记录保留在 `evidence/v0.1-m0/board/pc_watch_events.log`），链路稳定性以单进程连续 ping 与 TCP 为准。
 
 **恢复原状（接回有 DHCP 的网络时）**：`sudo nmcli connection modify 0d88b533-ba65-385f-a0ad-09f39964b609 ipv4.method auto ipv4.addresses ""` 后 `sudo nmcli connection up 0d88b533-...`；或从 `/home/cat/nm_backup_20261216/` 拷回。
 
@@ -71,7 +73,7 @@ sudo nmcli connection up 0d88b533-ba65-385f-a0ad-09f39964b609
 | 2026-12-16 白天 | 约 90 秒无响应后自行恢复 | 待测 | 待测 | 当时未登录 | 未复现；疑似同类问题（NM DHCP 循环），未直接证实 |
 | 2026-12-16 19:18 | 邻居“停滞”，SSH 超时 | — | — | 未登录 | 板子未启动或 eth0 被 NM 断开（未证实） |
 | 2026-12-16 19:35–19:59 | 上线 ~42 s / 失联 3 s–5 min 循环；uptime 连续（无重启） | — | thermal ~25 °C 稳定 | journal：`dhcp4 (eth0): request timed out` → `Activation: failed` → disconnected → 重试 / 5 分钟退避 | **已确认：NetworkManager 等 DHCP 超时后断开 eth0**；19:58 改静态 IPv4 后稳定 |
-| 2026-12-16 19:59:19 | 修复后一次 3.4 s 抖动 | — | — | 发生在 19:59:16 `date -s` 校时之后；journal 无 eth0 事件 | 未复现；继续观察 |
+| 2026-12-16 19:59–20:12 | 修复后监控偶发 3–7 s ping 超时记录 | — | — | 同期 TCP 22 可达、journal 无 eth0/NM 事件；单进程 ping 30+30 次 0% 丢失，并发 ping 时 Windows 侧大量超时 | 判为 PC 侧高频 ICMP 采样伪影；链路正常（静态 IPv4 生效） |
 
 ## 6. 下一步（待硬件）
 
