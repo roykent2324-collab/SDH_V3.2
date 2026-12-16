@@ -1,68 +1,79 @@
 # 第 1 周 · 板卡接入与只读体检
 
-状态：**待上电**（2026-12-16）｜ 责任人：B ｜ 脚本：`bench/board_probe.sh`
+状态：**已接入；失联根因已定位并修复**（2026-12-16 20:03 CST）｜ 责任人：B ｜ 脚本：`bench/board_probe.sh`
+证据目录：`evidence/v0.1-m0/board/`
 
-## 1. 已知信息（2026-12-16 探测记录）
+## 1. 实机确认（2026-12-16 登录后读取）
 
-| 项 | 观测 |
+| 项 | 实测 |
 |---|---|
-| mDNS 名 | `lubancat.local`（解析到 IPv6 link-local） |
-| 地址 | `fe80::af7c:bb17:e468:8127%14`（%14 = 笔记本物理以太网接口，Realtek GbE，1 Gbps Up） |
-| MAC | `06-05-28-cd-79-69`（本地管理随机地址） |
-| SSH | 22 端口开放，banner `SSH-2.0-OpenSSH_8.4p1 Debian-5+deb11u3` → **Debian 11** |
-| 其他端口 | 80/443/8080/2222/1883 主动拒绝 |
-| IPv4 | **无**：笔记本以太网为静态 IP（192.168.1.122 / 2.122 / 4.122）、该链路无 DHCP；ARP 表无动态邻居 |
-| 异常 | 白天探测期间板子约 90 秒完全失联后自行恢复（PHY 始终保持 1 Gbps Up），疑似重启/首次初始化/供电或散热 |
-| 型号 | hostname=lubancat 只能证明鲁班猫系列；**具体是否 LubanCat 5-BTB 待登录后用 `/proc/device-tree/model` 与底板丝印确认** |
-| 19:18 复测 | IPv6 邻居状态“停滞”，TCP 22 超时 → **板子当前不在线**，需检查电源/网线 |
+| 型号 | device-tree model `Embedfire LubanCat-5IO`；compatible `rockchip,rk3588-lubancat-5io`（RK3588）。与文档中的“5-BTB 底板”命名对应关系待对照底板丝印 |
+| 主机名 | `lubancat` |
+| 系统 / 内核 | Debian GNU/Linux 11 (bullseye)；`Linux 5.10.160 #10 SMP ... aarch64`（野火构建 2024-12-10） |
+| CPU | 8 核在线；cpufreq 3 个 policy：policy0 最高 1.8 GHz、policy4 最高 2.304 GHz、policy6 最高 2.352 GHz（对应 RK3588 4×A55 + 4×A76）；governor=ondemand |
+| 内存 | 3.8 GiB 总量（3995736 kB），空闲约 3.3 GiB，Swap 0 |
+| 存储 | eMMC 29.3 GB（mmcblk0；p3 根分区 ext4 已用 4.0 GB，p2 `/boot` 128 MB 已用 60%）；**当前未插 TF 卡**（无 mmcblk1） |
+| 网络 | `eth0` 静态 `192.168.1.10/24` + `fe80::af7c:bb17:e468:8127/64`；`wlan0`（RTL8822CE Wi-Fi+BT 组合模块）DOWN；`eth1`/`usb0` DOWN；无默认网关/DNS（与笔记本直连隔离） |
+| USB 树 | 只有 1 个 Terminus 4 口 HUB + Realtek Bluetooth Radio（0bda:c822）；**未接 UVC 摄像头、4G 模块、ESP32** |
+| 视频节点 | `/dev/video0..19` 均为 rkcif/rkisp 平台节点（MIPI CSI）；无 UVC 设备 |
+| 音频 | ES8388（card 3，播放 + 采集）；另有 DP/HDMI 音频卡（card 0–1）；LED：`sys_led` |
+| NPU / 媒体栈 | RKNPU 驱动 v0.9.8（debugfs 可读）；`/usr/lib/aarch64-linux-gnu/{librknnrt.so,librknn_api.so}` 已存在；无 rkllm 库。ffmpeg 4.3.8（有 libx264、h264_v4l2m2m、h264_omx，**无 h264_rkmpp**）；GStreamer rockchip1 + librockchip_mpp 1.5.0 已装；`v4l2-ctl`、`gst-launch-1.0` 可用 |
+| 工具链 | python3 3.9.2、pip3、git、cmake、gcc、g++、make 均可用 |
+| 时钟 | 开机时为 2024-08-26 03:05 CST（无 NTP，慢约 1 年 4 个月）→ 已用 `date -s` 校正为 2026-12-16 19:59 CST 并 `hwclock -w` 写入 RTC；时区 Asia/Shanghai |
+| 登录 | 普通用户 `cat`（sudo 组）可本地密码登录；`root` 的 SSH 密码登录被拒。口令由操作者掌握，不写入仓库 |
 
-## 2. 接入方法（二选一）
+## 2. 失联根因与修复（M0 通过条件：“能解释失联记录”）
 
-**方案 A（不改配置，最快）**：板子接在笔记本同一以太网段（网线直连或同一交换机）；从 Windows 用主机名或 link-local 地址 SSH：
+**现象**（PC 侧每秒 ping + TCP 22 采样，见 `evidence/v0.1-m0/board/pc_outage_timeline.log`、`pc_watch_events.log`）：板子每次上线约 41–43 秒后失联，掉线时长 3 秒到 5 分钟不等；PC 网口始终 1 Gbps Link Up / Connected；板子 `uptime` 连续增长（**没有重启**），dmesg/journal 无 panic / watchdog / 过热记录。
 
-```powershell
-# 用户名/密码按野火官方文档，密码由操作者本人输入，不要写进命令或仓库
-ssh <用户名>@fe80::af7c:bb17:e468:8127%14
-```
+**根因**（journal 摘录见 `evidence/v0.1-m0/board/nm_dhcp_loop_evidence.log`）：NetworkManager 的有线连接 `有线连接 1`（UUID `0d88b533-ba65-385f-a0ad-09f39964b609`）为 `ipv4.method=auto`，而链路对端（笔记本）是静态 IP、无 DHCP 服务器：
 
-- Windows 上 `%14` 的接口索引可能变化，用 `netsh interface ipv6 show interfaces` 查看当前以太网索引；mDNS 名称偶发解析失败时直接用 link-local 地址。
-- 若 IPv6 链路不稳定，优先方案 B。
+1. NM 启动 dhcp4 事务，45 秒后 `dhcp4 (eth0): request timed out`；
+2. `Activation: failed` → eth0 进入 `disconnected`（网卡被拉低），IPv6 link-local 地址随之消失（avahi / charon / ntpd 同步撤销地址）→ ping / SSH 失联；
+3. NM 立即重试，约 3 秒后重新激活上线；连续失败几次后退避 5 分钟（日志：03:25:18 failed → 03:30:18 才重新激活），对应观测到的“5 分钟长失联”。
 
-**方案 B（推荐长期使用）**：接 HDMI + 键鼠或 USB-TTL 串口登录板子，给 eth0 配静态 IPv4（与笔记本同网段，例如 192.168.1.10/24）：
-
-```bash
-# 在板子上（示例；以实际网卡名为准，可能是 end0/eth0）
-ip -br a
-sudo ip addr add 192.168.1.10/24 dev <eth0>
-# 或持久化到 NetworkManager / systemd-networkd
-```
-
-然后在 Windows 上 `ping 192.168.1.10` 并 `ssh <用户名>@192.168.1.10`。
-
-> 不要把口令、私钥写进仓库或交付文档；板子的默认口令登录只用于本机直连调试，远程接入前改密或改用密钥。
-
-## 3. 登录后要做的只读体检（M0-B）
-
-在板子上运行并把输出存回 `evidence/v0.1-m0/board/boot-and-probe-<日期>.log`：
+**修复**（2026-12-16 19:58，经 SSH 执行；原配置备份在板子 `/home/cat/nm_backup_20261216`）：
 
 ```bash
-bash bench/board_probe.sh evidence/v0.1-m0/board
+sudo nmcli connection modify 0d88b533-ba65-385f-a0ad-09f39964b609 \
+  ipv4.method manual ipv4.addresses 192.168.1.10/24 ipv4.gateway "" ipv4.dns ""
+sudo nmcli connection up 0d88b533-ba65-385f-a0ad-09f39964b609
 ```
 
-至少确认：
+结果：eth0 `connected`（`有线连接 1`），IPv4 `192.168.1.10/24` 与 IPv6 link-local 同时在线；19:59:23 之后 3 分钟以上无掉线，IPv4 TCP 22 连续 50 秒 0 失败。19:58:23 的短暂掉线是 `nmcli connection up` 重建连接本身造成的（预期内）；19:59:19 还有 1 次 3.4 秒抖动（发生在 19:59:16 `date -s` 校时之后，journal 无 eth0 事件），之后未再复现。
 
-- [ ] `/proc/device-tree/model`、底板丝印 → 是否 LubanCat 5-BTB
-- [ ] `/etc/os-release`、`uname -a`、内核版本
-- [ ] `free -h`（4 GB 实际可用）、`df -h`（32 GB eMMC 根分区）、`lsblk`
-- [ ] `lsusb -t`（USB 树：1×USB3.0 + 3×USB2.0/HUB 的实际拓扑）、`/dev/video*` 与 by-path
-- [ ] 温度传感器、cpufreq governor、`dmesg` 启动日志（查重启/欠压记录）
-- [ ] 检查 `ffmpeg -encoders | grep -i rkmpp`、NPU 设备（`/dev/rknpu*`、`/dev/dri`）、python3
-- [ ] 查 90 秒失联：`journalctl -b --no-pager | tail -100`、`dmesg -T | grep -iE 'reset|panic|wdt|thermal|under'`
-- [ ] TF 卡槽存在性与卷标（插测试卡后 `lsblk -o NAME,SIZE,TRAN,MODEL,LABEL,MOUNTPOINT`）
+**恢复原状（接回有 DHCP 的网络时）**：`sudo nmcli connection modify 0d88b533-ba65-385f-a0ad-09f39964b609 ipv4.method auto ipv4.addresses ""` 后 `sudo nmcli connection up 0d88b533-...`；或从 `/home/cat/nm_backup_20261216/` 拷回。
 
-## 4. 失联原因排查记录表（M0 通过条件之一：“能解释失联记录”）
+## 3. 接入方法
 
-| 时间 | 现象 | 供电（V/A） | 温度 | 串口/内核线索 | 结论 |
+- 现在：`ssh cat@192.168.1.10`（IPv4 直连，推荐）；或 `ssh cat@fe80::af7c:bb17:e468:8127%14`（Windows OpenSSH 对 `%14` 作用域支持不稳定，不行就用 IPv4）。
+- 笔记本以太网需保留静态 IP 192.168.1.122/24（当前已配置）；换网络需重新配置。
+- 不要把口令、私钥写进仓库或交付文档（口令只由操作者输入）。
+
+## 4. 登录后只读体检清单（2026-12-16 已执行）
+
+`bench/board_probe.sh` 经 SSH stdin 在板子上运行，输出见 `evidence/v0.1-m0/board/board_probe_*.log`；补充环境信息见 `board_env_extra_*.log`。
+
+- [x] 型号：`Embedfire LubanCat-5IO`（compatible `rockchip,rk3588-lubancat-5io`）
+- [x] `/etc/os-release`、`uname -a`：Debian 11，内核 5.10.160
+- [x] `free -h`、`df -h`、`lsblk`：3.8 GiB 内存；eMMC 29.3 GB；无 TF 卡
+- [x] `lsusb -t`、`/dev/video*`：仅 HUB + BT；MIPI 节点无传感器接入
+- [x] 温度（25 °C 左右）、governor、dmesg 启动日志（无 panic / 欠压 / 过热）
+- [x] ffmpeg encoders（无 h264_rkmpp）、NPU 驱动 v0.9.8、librknnrt 存在、python3
+- [x] 失联根因：NetworkManager DHCP 超时循环（见 §2）
+- [ ] TF 卡槽容量 / 写速（插测试卡后：`lsblk`、`bench/tfcard_bench.sh`）
+- [ ] 外设接入确认（双 UVC 摄像头、4G、ESP32）—— 当前均未接入
+
+## 5. 失联原因排查记录表
+
+| 时间 | 现象 | 供电 | 温度 | 线索 | 结论 |
 |---|---|---|---|---|---|
-| 2026-12-16（白天） | 约 90 秒无响应后恢复 | 待测 | 待测 | 待取 dmesg | 待查 |
-| 2026-12-16 19:18 | 邻居“停滞”，SSH 超时 | 待测 | — | 待取 | 待查（是否断电/网线） |
+| 2026-12-16 白天 | 约 90 秒无响应后自行恢复 | 待测 | 待测 | 当时未登录 | 未复现；疑似同类问题（NM DHCP 循环），未直接证实 |
+| 2026-12-16 19:18 | 邻居“停滞”，SSH 超时 | — | — | 未登录 | 板子未启动或 eth0 被 NM 断开（未证实） |
+| 2026-12-16 19:35–19:59 | 上线 ~42 s / 失联 3 s–5 min 循环；uptime 连续（无重启） | — | thermal ~25 °C 稳定 | journal：`dhcp4 (eth0): request timed out` → `Activation: failed` → disconnected → 重试 / 5 分钟退避 | **已确认：NetworkManager 等 DHCP 超时后断开 eth0**；19:58 改静态 IPv4 后稳定 |
+| 2026-12-16 19:59:19 | 修复后一次 3.4 s 抖动 | — | — | 发生在 19:59:16 `date -s` 校时之后；journal 无 eth0 事件 | 未复现；继续观察 |
+
+## 6. 下一步（待硬件）
+
+- 接 2 个 UVC 摄像头（前摄接 USB3.0 口）、TF 测试卡、4G 模块、ESP32 后运行 `bench/camera_probe.sh`、`bench/tfcard_bench.sh`、`bench/m0_soak.sh`。
+- 当前状态：TF 卡槽为空；`lsusb` 无摄像头 / 4G / ESP32。
