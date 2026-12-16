@@ -29,7 +29,7 @@
 | `docs/` | 里程碑、硬件与接线、依赖登记、设计规范、决策记录 | 持续 |
 | `contracts/` | SDH3 帧 / MQTT / REST / WSS 契约与样本 | M1 冻结 |
 | `bench/` | M0 基准脚本（板卡体检、双摄/写卡/4G/2 小时并发） | M0 |
-| `firmware/` | ESP32-S3 固件（ESP-IDF） | M1+ |
+| `firmware/` | ESP32-S3 固件（ESP-IDF；台架测试固件 v0.1 已烧录，见 [firmware/README.md](firmware/README.md)） | M0 起 |
 | `edge/` | RK3588 网关、采集、RKNN 推理、录像 | M1+ |
 | `backend/` | 云端 FastAPI + PostgreSQL + MQTT + AI 网关 | M1+ |
 | `clients/qt/` | Qt 6 Widgets 三端（admin / family / rider-desktop） | M1+ |

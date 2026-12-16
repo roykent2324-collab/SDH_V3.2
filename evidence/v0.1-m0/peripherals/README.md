@@ -2,9 +2,9 @@
 
 | 项 | 内容 |
 |---|---|
-| 结论 | **实机通过（单项）**；M0 完整通过条件（双摄写卡 + 4G + 传感器并发 2 小时）**未完成**：当前只接 1 个摄像头；2 小时并发用户暂缓、功耗温升不测；ESP32 串口链路已打通但板上不是我们的固件（无传感器数据流）；TF 卡已格式化就绪（32G，7 天清理） |
+| 结论 | **实机通过（单项）**；M0 完整通过条件（双摄写卡 + 4G + 传感器并发 2 小时）**未完成**：当前只接 1 个摄像头；2 小时并发用户暂缓、功耗温升不测；ESP32 测试固件 v0.1 已烧录运行但 QMI8658C 未接（GPIO8/9 扫描 0 应答，无传感器数据流）；TF 卡已格式化就绪（32G，7 天清理） |
 | 版本 | 分支 `m0/week1-foundation`（v0.1-m0） |
-| 日期 / 执行 | 2026-12-16 20:43–20:58 CST；23:55–23:59 ESP32 串口复核。B（Claude 协助），经 `ssh cat@192.168.1.10` |
+| 日期 / 执行 | 2026-12-16 20:43–20:58 CST；23:55–23:59 ESP32 串口复核；2026-12-17 00:16–00:43 ESP32 测试固件构建 / 烧录 / 串口验证。B（Claude 协助），经 `ssh cat@192.168.1.10` |
 | 外设清单 | 单摄：Jieli 4c4a:4a55 "USB Composite Device / DV20 USB"（带 USB 音频接口）；TF：SD32G 29.7 GiB（mmcblk1）；4G：Quectel EC200A 2c7c:6005（cdc_ether + 3 个 option AT 口）；ESP32-S3 N16R8 经 USB 串口 1a86:55d3（QinHeng USB Single Serial，SN 5C85000805）→ ttyACM0 |
 
 ## 1. 接入拓扑与快照
@@ -15,7 +15,7 @@
 - 摄像头节点：`/dev/video20`（采集，`/dev/v4l/by-id/usb-Jieli_Technology_USB_Composite_Device-video-index0`）；`/dev/video21` 为元数据节点（无格式）。
 - TF 卡：`mmcblk1` 29.7 GiB（SD32G）；`mmcblk1p1` 512M vfat `bootfs`（自动挂载 `/media/cat/bootfs`，内容是 Raspberry Pi OS 的 boot 文件）；`mmcblk1p2` 29.2G ext4 `rootfs`。dmesg：`EXT4-fs (mmcblk1p2): couldn't mount RDWR because of unsupported optional features (10000)`（feature 0x10000 = 加密特性，当前内核不支持 RW 挂载）；`mount -o ro` 可挂载（内核先做 journal recovery，随后以 ro 挂载，已卸载）。**2026-12-16 21:25 经用户授权整卡格式化为单分区 ext4（标签 `sdh_tf`，UUID `6739b0fb-d548-4683-85e7-db1015815b8d`，挂在 `/mnt/tfcard`，fstab `defaults,noatime,nofail`）；以上为格式化前状态。**
 - 4G：`usb1` 由 NetworkManager 自动连接（`有线连接 4`），`192.168.43.100/24`，默认路由 `via 192.168.43.1`；同时获得公网 IPv6 `2408:8469:adc0:690:.../64` 及 v6 默认路由。
-- ESP32：`/dev/ttyACM0`（`usb-1a86_USB_Single_Serial_5C85000805-if00`，CDC ACM）。**2026-12-16 23:55 复核（见 `esp32_serial_verify_20261216T2355.log`）**：串口链路可用——打开 ttyACM0 后 cdc_acm 置 DTR=1/RTS=1，会把 ESP32 按在复位态（自动复位电路 DTR→IO0、RTS→EN），通信前须清 DTR/RTS；RTS 脉冲复位后 115200 读到 ROM 日志（`ESP-ROM:esp32s3-20210327` … `boot:0xb (SPI_FAST_FLASH_BOOT)` … `entry 0x403c88b8`）；DTR/RTS 时序可进下载模式（`boot:0x3 (DOWNLOAD(USB/UART0)) waiting for download`）；随后 UART0 静默（当前 flash 内不是我们的固件）。23:12–23:14 的反复掉线重连与现场插拔吻合（用户确认 4G 为其拔掉），判断为插拔/接触所致；早先“打开即重枚举”的说法作废。
+- ESP32：`/dev/ttyACM0`（`usb-1a86_USB_Single_Serial_5C85000805-if00`，CDC ACM）。**2026-12-16 23:55 复核（见 `esp32_serial_verify_20261216T2355.log`）**：串口链路可用——打开 ttyACM0 后 cdc_acm 置 DTR=1/RTS=1，会把 ESP32 按在复位态（自动复位电路 DTR→IO0、RTS→EN），通信前须清 DTR/RTS；RTS 脉冲复位后 115200 读到 ROM 日志（`ESP-ROM:esp32s3-20210327` … `boot:0xb (SPI_FAST_FLASH_BOOT)` … `entry 0x403c88b8`）；DTR/RTS 时序可进下载模式（`boot:0x3 (DOWNLOAD(USB/UART0)) waiting for download`）；随后 UART0 静默（当时 flash 内不是我们的固件）。23:12–23:14 的反复掉线重连与现场插拔吻合（用户确认 4G 为其拔掉），判断为插拔/接触所致；早先“打开即重枚举”的说法作废。**2026-12-17 00:43（见 `esp32_imu_test_20261217T0043.log`）**：已烧录我方测试固件 `sdh_imu_test` v0.1（ESP-IDF v6.0.3）——115200 读到二级引导日志、应用横幅 `# sdh_imu_test v0.1 (Dec 17 2026 00:40:56) i2c sda=8 scl=9 100Hz`、`# i2c scan sda=8 scl=9 0x08..0x77: 0 device(s) acked` 与 `E imu_init err=ESP_ERR_NOT_FOUND` 重试行；用户确认 QMI8658C 目前未接，待按 SDA=GPIO8 / SCL=GPIO9 / 3V3 / GND 接线后复测采样。
 
 ## 2. 单项测试结果
 
@@ -35,7 +35,7 @@
 
 1. **双摄**：目前只接 1 个 UVC 摄像头；前/后双摄同时 5 fps 写卡未测。
 2. **2 小时并发**：2026-12-16 21:27 启动单摄 2 小时并发（单摄 + 4G ping + 系统统计，写格式化后的 `/mnt/tfcard`）；运行 21 分钟至 21:48 时**用户指示不做**，已停止并清理产物（运行期间：43 段录像、ping 253/253 成功、温度约 30–33 °C、可用内存约 3.0 GB、ffmpeg 日志出现 194 B 未细看的告警）。**2 小时并发未完成**；TF 容量问题已解决（格式化后 28 GB 可用）。
-3. **传感器并发**：ESP32 串口链路已打通（23:55 复核），但板上不是我们的固件、无传感器数据流——需烧录测试固件后再测并发。
+3. **传感器并发**：ESP32 测试固件 v0.1 已烧录运行（2026-12-17 00:43），但 QMI8658C 目前未接（用户确认；GPIO8/9 扫 0 应答）；按 SDA=GPIO8 / SCL=GPIO9 / 3V3 / GND 接好后复位即出 100 Hz 采样行（无需重烧），复测后再做并发。
 4. 4G 吞吐只有一次 40 s 截断采样（约 6.6 Mbps），不代表峰值；套餐 / 信号强度未记录。
 5. 摄像头自带的 USB 音频接口（snd-usb-audio）未测试。
 
@@ -54,3 +54,4 @@
 | `tf_format_212547.log` | TF 整卡格式化（wipefs + parted + mkfs.ext4，标签 sdh_tf，UUID 6739b0fb…） | `997a3247502c75183f00287fe5eb56ce9a19f00626320fbcf431060884b0ba26` |
 | `tfcard_bench_formatted_212614.log` | 格式化后 /mnt/tfcard 1 GiB 写速 26.6 MB/s | `48bc3b4be39db4454a188ca25042b4124b18291c6bcf3c63d2c04d857b33fed7` |
 | `esp32_serial_verify_20261216T2355.log` | ESP32-S3 串口链路复核：TIOCMGET、RTS 复位读 ROM 日志、进下载模式、复位回正常启动 | `7e2fb7ac812605ca739a0324601960283d4d7eb914f6090f9e9550a1f300a073` |
+| `esp32_imu_test_20261217T0043.log` | ESP32-S3 测试固件 `sdh_imu_test` v0.1（ESP-IDF v6.0.3）：构建产物哈希、esptool 4.8.1 经 ttyACM0 烧录（0x0/0x8000/0x10000，16MB）、复位后 6 s 串口采集（引导日志 + 应用横幅 + GPIO8/9 扫 0 应答 + 重试行） | `58526dffef0faf2611f5d9c5e5261e7afb2f52cad49956e47597404f81af0fe0` |
